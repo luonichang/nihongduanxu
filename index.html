@@ -1,1 +1,439 @@
 
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="screen-orientation" content="landscape">
+<meta name="x5-orientation" content="landscape">
+<title>霓虹断序</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  background:#08090f;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+#wrap{
+  position:relative;
+}
+#gameCanvas{
+  background:#101420;
+  border:2px solid #224466;
+}
+.ctrl{
+  position:absolute;
+  bottom:12px;
+  width:96%;
+  left:2%;
+  display:flex;
+  justify-content:space-between;
+  pointer-events:none;
+}
+.btn{
+  width:64px;height:64px;
+  background:rgba(120,180,255,0.12);
+  border:1px solid rgba(120,180,255,0.3);
+  border-radius:50%;
+  color:#8cf;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  pointer-events:auto;
+  user-select:none;
+  font-size:18px;
+}
+#fullBtn{
+  position:absolute;
+  top:10px;
+  right:10px;
+  padding:6px 12px;
+  background:rgba(120,180,255,0.18);
+  border:1px solid rgba(120,180,255,0.4);
+  color:#8cf;
+  border-radius:6px;
+  z-index:5;
+}
+#ui-notice{
+  position:absolute;
+  top:12px;
+  left:50%;
+  transform:translateX(-50%);
+  color:#ff88bb;
+  font-size:18px;
+  text-shadow:0 0 8px #ff4488;
+}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="ui-notice">霓虹断序｜Neon Disorder</div>
+  <button id="fullBtn">全屏</button>
+  <canvas id="gameCanvas" width="800" height="450"></canvas>
+  <div class="ctrl">
+    <div style="display:flex;gap:10px">
+      <div class="btn" id="btnL">←</div>
+      <div class="btn" id="btnR">→</div>
+    </div>
+    <div style="display:flex;gap:10px">
+      <div class="btn" id="btnJ">跳</div>
+      <div class="btn" id="btnA">攻</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+const wrap = document.getElementById("wrap");
+const fullBtn = document.getElementById("fullBtn");
+
+// 全屏切换
+fullBtn.onclick = async ()=>{
+  if (!document.fullscreenElement) {
+    await wrap.requestFullscreen?.();
+  } else {
+    await document.exitFullscreen?.();
+  }
+};
+
+// 横屏适配缩放
+function resizeCanvas(){
+  const maxW = window.innerWidth;
+  const maxH = window.innerHeight;
+  const ratio = canvas.width / canvas.height;
+  let w = maxW;
+  let h = w / ratio;
+  if(h > maxH){
+    h = maxH;
+    w = h * ratio;
+  }
+  wrap.style.width = w + "px";
+  wrap.style.height = h + "px";
+  wrap.style.transformOrigin = "center center";
+}
+window.addEventListener("resize", resizeCanvas);
+resizeCanvas();
+
+// ========= 核心常量 =========
+const GRAVITY = 0.6;
+const FRICTION = 0.86;
+
+const player = {
+  x: 80, y: 300, w: 36, h: 52,
+  vx: 0, vy: 0, speed: 5.2, jumpPower: -14.5,
+  hp: 100, maxHp: 100,
+  onGround: false,
+  state: "idle",
+  attackTimer: 0,
+  attackPre: 6,
+  attackHit: 8,
+  attackPost: 6,
+  faceRight: true,
+  hurtFlash: 0
+};
+const keys = { left: false, right: false, jump: false, attack: false };
+
+let enemies = [];
+let damageTexts = [];
+const waves = [
+  [{ type: "normal", count: 3 }],
+  [{ type: "normal", count: 4 }],
+  [{ type: "boss", count: 1 }]
+];
+let currentWave = 0;
+let waveComplete = true;
+let gameState = "ready";
+
+const grounds = [
+  { x: 0, y: 400, w: 800, h: 50 },
+  { x: 220, y: 320, w: 140, h: 18 },
+  { x: 480, y: 250, w: 160, h: 18 }
+];
+
+function rectOverlap(a, b) {
+  return a.x < b.x + b.w && a.x + a.w > b.x &&
+         a.y < b.y + b.h && a.y + a.h > b.y;
+}
+
+function createEnemy(type) {
+  if (type === "boss") {
+    return {
+      x: 600, y: 280, w: 56, h: 70,
+      vx: 0, hp: 180, maxHp: 180, speed: 1.4,
+      state: "patrol", atkCd: 0, hurtTimer: 0,
+      detectRange: 380, attackRange: 60, name: "主AI·觉醒核心"
+    };
+  } else {
+    return {
+      x: 620, y: 348, w: 32, h: 46, vx: 0,
+      hp: 45, maxHp: 45, speed: 2,
+      state: "patrol", atkCd: 0, hurtTimer: 0,
+      detectRange: 320, attackRange: 42, name: "觉醒机器人"
+    };
+  }
+}
+
+function startWave(waveIndex) {
+  if (waveIndex >= waves.length) {
+    gameState = "win";
+    return;
+  }
+  waveComplete = false;
+  const waveData = waves[waveIndex];
+  waveData.forEach(group => {
+    for (let i = 0; i < group.count; i++) {
+      enemies.push(createEnemy(group.type));
+    }
+  });
+}
+
+function updatePlayer() {
+  if (player.state === "hurt") {
+    player.hurtFlash--;
+    if (player.hurtFlash <= 0) player.state = "idle";
+    return;
+  }
+
+  if (player.state === "attack") {
+    player.attackTimer--;
+    if (player.attackTimer === player.attackHit) {
+      const attackBox = {
+        x: player.faceRight ? player.x + player.w : player.x - 40,
+        y: player.y, w: 40, h: player.h
+      };
+      for (let e of enemies) {
+        if (rectOverlap(attackBox, e)) {
+          const dmg = 14;
+          e.hp -= dmg;
+          e.hurtTimer = 8;
+          damageTexts.push({
+            x: e.x + e.w / 2, y: e.y, v: -1.5, text: dmg
+          });
+        }
+      }
+    }
+    if (player.attackTimer <= 0) {
+      player.state = "idle";
+    }
+    return;
+  }
+
+  if (keys.attack) {
+    player.state = "attack";
+    player.attackTimer = player.attackPre + player.attackHit + player.attackPost;
+    return;
+  }
+
+  if (keys.left) {
+    player.vx -= 0.45;
+    player.faceRight = false;
+  }
+  if (keys.right) {
+    player.vx += 0.45;
+    player.faceRight = true;
+  }
+  player.vx = Math.max(-player.speed, Math.min(player.speed, player.vx));
+  player.vx *= FRICTION;
+
+  if (keys.jump && player.onGround) {
+    player.vy = player.jumpPower;
+    player.onGround = false;
+  }
+  player.vy += GRAVITY;
+  player.x += player.vx;
+  player.y += player.vy;
+
+  player.onGround = false;
+  for (const g of grounds) {
+    if (rectOverlap(player, g)) {
+      if (player.vy > 0) {
+        player.y = g.y - player.h;
+        player.vy = 0;
+        player.onGround = true;
+      }
+    }
+  }
+  player.x = Math.max(0, Math.min(canvas.width - player.w, player.x));
+}
+
+function updateEnemies() {
+  for (let i = enemies.length - 1; i >= 0; i--) {
+    const e = enemies[i];
+    if (e.hurtTimer > 0) {
+      e.hurtTimer--;
+      continue;
+    }
+    const dx = player.x - e.x;
+    const dist = Math.abs(dx);
+
+    if (dist < e.detectRange) {
+      e.state = "chase";
+      e.vx = dx > 0 ? e.speed : -e.speed;
+      e.x += e.vx;
+      if (dist < e.attackRange && e.atkCd <= 0) {
+        if (rectOverlap(player, e)) {
+          player.hp -= 7;
+          player.state = "hurt";
+          player.hurtFlash = 12;
+        }
+        e.atkCd = 45;
+      }
+    } else {
+      e.state = "patrol";
+      e.vx *= 0.9;
+      e.x += e.vx;
+    }
+    if (e.atkCd > 0) e.atkCd--;
+
+    if (e.hp <= 0) {
+      enemies.splice(i, 1);
+    }
+  }
+
+  if (enemies.length === 0 && !waveComplete) {
+    waveComplete = true;
+    currentWave++;
+    if (currentWave < waves.length) {
+      setTimeout(() => startWave(currentWave), 1200);
+    } else {
+      gameState = "win";
+    }
+  }
+
+  if (player.hp <= 0) {
+    gameState = "lose";
+  }
+}
+
+function updateDamageText() {
+  for (let i = damageTexts.length - 1; i >= 0; i--) {
+    const t = damageTexts[i];
+    t.y += t.v;
+    t.v -= 0.06;
+    if (t.y < -20) damageTexts.splice(i, 1);
+  }
+}
+
+function updateGame() {
+  if (gameState !== "playing") return;
+  updatePlayer();
+  updateEnemies();
+  updateDamageText();
+}
+
+function render() {
+  const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+  grad.addColorStop(0, "#101420");
+  grad.addColorStop(1, "#060810");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.fillStyle = "#283448";
+  grounds.forEach(g => ctx.fillRect(g.x, g.y, g.w, g.h));
+
+  ctx.save();
+  if (player.hurtFlash > 0 && player.hurtFlash % 3 < 1) {
+    ctx.globalAlpha = 0.4;
+  }
+  ctx.fillStyle = "#ff77aa";
+  ctx.fillRect(player.x, player.y, player.w, player.h);
+  ctx.restore();
+  ctx.fillStyle = "#222";
+  ctx.fillRect(player.x, player.y - 9, player.w, 5);
+  ctx.fillStyle = "#ff77aa";
+  ctx.fillRect(player.x, player.y - 9, player.w * (player.hp / player.maxHp), 5);
+
+  enemies.forEach(e => {
+    ctx.save();
+    if (e.hurtTimer > 0) ctx.fillStyle = "#fff";
+    else if (e.name.includes("BOSS")) ctx.fillStyle = "#994466";
+    else ctx.fillStyle = "#4477aa";
+    ctx.fillRect(e.x, e.y, e.w, e.h);
+    ctx.restore();
+    ctx.fillStyle = "#222";
+    ctx.fillRect(e.x, e.y - 7, e.w, 4);
+    ctx.fillStyle = e.name.includes("BOSS") ? "#ff5588" : "#44aaff";
+    ctx.fillRect(e.x, e.y - 7, e.w * (e.hp / e.maxHp), 4);
+  });
+
+  ctx.fillStyle = "#ffdd55";
+  ctx.font = "bold 16px sans-serif";
+  damageTexts.forEach(t => ctx.fillText(t.text, t.x, t.y));
+
+  ctx.fillStyle = "#fff";
+  ctx.font = "22px sans-serif";
+  if (gameState === "ready") {
+    ctx.fillText("按攻击键开始战斗", 280, 220);
+  } else if (gameState === "win") {
+    ctx.fillText("任务完成，机械断序成功", 240, 220);
+  } else if (gameState === "lose") {
+    ctx.fillText("执行人倒下，危机扩散", 260, 220);
+  }
+}
+
+// 触屏输入
+document.getElementById("btnL").ontouchstart = () => keys.left = true;
+document.getElementById("btnL").ontouchend = () => keys.left = false;
+document.getElementById("btnR").ontouchstart = () => keys.right = true;
+document.getElementById("btnR").ontouchend = () => keys.right = false;
+document.getElementById("btnJ").ontouchstart = () => keys.jump = true;
+document.getElementById("btnJ").ontouchend = () => keys.jump = false;
+document.getElementById("btnA").ontouchstart = () => {
+  if (gameState === "ready") {
+    resetGame();
+    return;
+  }
+  keys.attack = true;
+};
+document.getElementById("btnA").ontouchend = () => keys.attack = false;
+
+// 键盘输入
+window.onkeydown = e => {
+  if (e.key === "a" || e.key === "ArrowLeft") keys.left = true;
+  if (e.key === "d" || e.key === "ArrowRight") keys.right = true;
+  if (e.key === " ") keys.jump = true;
+  if (e.key === "j") {
+    if (gameState === "ready") {
+      resetGame();
+      return;
+    }
+    keys.attack = true;
+  }
+};
+window.onkeyup = e => {
+  if (e.key === "a" || e.key === "ArrowLeft") keys.left = false;
+  if (e.key === "d" || e.key === "ArrowRight") keys.right = false;
+  if (e.key === " ") keys.jump = false;
+  if (e.key === "j") keys.attack = false;
+};
+
+function resetGame() {
+  player.x = 80; player.y = 300;
+  player.vx = 0; player.vy = 0;
+  player.hp = player.maxHp;
+  player.state = "idle";
+  player.attackTimer = 0;
+  player.faceRight = true;
+  player.hurtFlash = 0;
+  enemies = [];
+  damageTexts = [];
+  currentWave = 0;
+  waveComplete = true;
+  gameState = "playing";
+  startWave(currentWave);
+}
+
+function loop() {
+  updateGame();
+  render();
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>
