@@ -116,7 +116,6 @@ const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 const damageContainer = document.getElementById("damageContainer");
 
-// ========== 游戏状态枚举 ==========
 const GameState = {
   HOME:"home",
   LEVEL:"level",
@@ -128,7 +127,6 @@ const GameState = {
 let gameState = GameState.HOME;
 let currentLevelIndex = 0;
 
-// ========== 全局存档 localStorage ==========
 const defaultSave = {
   maxHpBonus:0,
   atkBonus:0,
@@ -140,7 +138,6 @@ function saveWrite(){
   localStorage.setItem("neonBreakSave", JSON.stringify(playerSave));
 }
 
-// ========== 关卡配置表（新增关卡在这里添加） ==========
 const LEVELS = [
   {
     name:"关卡一 · 苏醒",
@@ -174,7 +171,6 @@ const LEVELS = [
   }
 ];
 
-// ========== 平衡数值常量 ==========
 const BALANCE = {
   playerBaseMaxHp:100,
   playerBaseAtk:25,
@@ -199,12 +195,10 @@ const BALANCE = {
   dashEnemyChargeSpeed:4.2
 };
 
-// 简易贝塞尔缓动
 function bezierEase(t){
   return t<0.5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2;
 }
 
-// 相机
 const camera = {
   x:0,y:0,targetX:0,targetY:0,shakeX:0,shakeY:0,shakeTime:0,
   follow(target){
@@ -229,7 +223,6 @@ const camera = {
 };
 function screenShake(amt){camera.shakeTime = amt;}
 
-// 粒子系统
 let slashParticles = [];
 let dashTrail = [];
 function spawnSlashParticles(x,y){
@@ -269,7 +262,6 @@ function drawParticles(offset){
   ctx.globalAlpha=1;
 }
 
-// UI面板
 const homeUI = document.getElementById("homeUI");
 const levelPanel = document.getElementById("levelPanel");
 const rewardPanel = document.getElementById("rewardPanel");
@@ -291,7 +283,6 @@ function setPanel(panelEl){
   if(panelEl) panelEl.style.display="flex";
 }
 
-// 渲染关卡选择列表
 function renderLevelList(){
   levelList.innerHTML="";
   LEVELS.forEach((lv,idx)=>{
@@ -308,7 +299,6 @@ function renderLevelList(){
   })
 }
 
-// 画布大小
 function resize(){
   const w = Math.min(window.innerWidth,900);
   const h = Math.min(window.innerHeight,500);
@@ -317,7 +307,6 @@ function resize(){
 resize();
 window.addEventListener("resize",resize);
 
-// 按键
 const keys = {left:false,right:false,jump:false,attack:false,dash:false};
 const btnList = document.querySelectorAll(".ctrl-btn");
 btnList.forEach(btn=>{
@@ -349,7 +338,6 @@ window.addEventListener("keyup",e=>{
   if(e.key==="Shift") keys.dash=false;
 })
 
-// 伤害飘字UI
 function spawnDamageTextUI(displayX,displayY,value){
   const el = document.createElement("div");
   el.className = "damage-number";
@@ -368,7 +356,6 @@ function spawnDamageTextUI(displayX,displayY,value){
   animate();
 }
 
-// 实体定义
 const ENEMY = {PATROL:0,ALERT:1,CHASE:2,ATTACK:3,LOST:4,CHARGE:5};
 let player = null;
 let enemies = [];
@@ -408,7 +395,6 @@ function makeEnemy(type,x,y){
   }
 }
 
-// 加载指定关卡
 function startLevel(lvIdx){
   const lv = LEVELS[lvIdx];
   platforms = JSON.parse(JSON.stringify(lv.platforms));
@@ -423,7 +409,6 @@ function startLevel(lvIdx){
   gameState = GameState.PLAYING;
 }
 
-// 碰撞
 function rectOverlap(a,b){
   return a.x < b.x+b.w && a.x+a.w > b.x && a.y < b.y+b.h && a.y+a.h > b.y;
 }
@@ -440,14 +425,12 @@ function resolveGround(ent){
   }
 }
 
-// 更新玩家
 function updatePlayer(){
   const now = performance.now();
   player.knockbackX *= 0.82;
   player.knockbackY *= 0.82;
   if(player.dashCooldown>0) player.dashCooldown-=16;
 
-  //冲刺逻辑
   if(playerSave.hasDash && keys.dash && player.dashCooldown<=0 && !player.isDashing){
     player.isDashing=true;
     player.dashUntil = now + BALANCE.dashInvincibleTime;
@@ -519,7 +502,6 @@ function updatePlayer(){
   }
 }
 
-//敌人更新
 function updateEnemy(e){
   if(e.dead) return;
   const dx = player.x - e.x;
@@ -616,7 +598,6 @@ function checkWin(){
   const alive = enemies.filter(e=>!e.dead).length;
   if(alive ===0){
     const lv = LEVELS[currentLevelIndex];
-    //应用奖励
     playerSave.maxHpBonus += lv.reward.maxHpBonus||0;
     playerSave.atkBonus += lv.reward.atkBonus||0;
     if(lv.reward.skill==="dash") playerSave.hasDash=true;
@@ -625,7 +606,6 @@ function checkWin(){
     }
     saveWrite();
 
-    //显示奖励文本
     let infoText = `生命+${lv.reward.maxHpBonus||0}，攻击+${lv.reward.atkBonus||0}`;
     if(lv.reward.skill==="dash") infoText+="\n✅解锁新技能：冲刺！Shift或者点击【冲】按钮";
     document.getElementById("rewardInfo").innerText = infoText;
@@ -635,57 +615,49 @@ function checkWin(){
   }
 }
 
-//绘制火柴人
+// 修复：带关节肢体的火柴人，以实体包围盒中心对齐，消除偏移
 function drawStickman(ent, offset, color, isPlayer=false){
   ctx.save();
-  const px = ent.x - offset.x;
-  const py = ent.y - offset.y;
+  const cx = ent.x + ent.w / 2 - offset.x;
+  const cy = ent.y - offset.y;
   ctx.strokeStyle = color;
-  ctx.lineWidth=2.5;
-  ctx.fillStyle=color;
-  const legSwing = Math.sin(ent.walkAnim)*6;
-  //头
+  ctx.lineWidth = 2.6;
+  ctx.fillStyle = color;
+
+  const walkAngle = Math.sin(ent.walkAnim) * 0.4;
+  // 头
   ctx.beginPath();
-  ctx.arc(px+ent.w/2, py+6,7,0,Math.PI*2);
+  ctx.arc(cx, cy - 14, 7, 0, Math.PI * 2);
   ctx.stroke();
-  //躯干
+  // 躯干
   ctx.beginPath();
-  ctx.moveTo(px+ent.w/2,py+13);
-  ctx.lineTo(px+ent.w/2,py+24);
+  ctx.moveTo(cx, cy - 7);
+  ctx.lineTo(cx, cy + 8);
   ctx.stroke();
-  //腿
+
+  // 腿部关节
   ctx.beginPath();
-  ctx.moveTo(px+ent.w/2,py+24);
-  ctx.lineTo(px+ent.w/2-6+legSwing,py+ent.h);
-  ctx.moveTo(px+ent.w/2,py+24);
-  ctx.lineTo(px+ent.w/2+6-legSwing,py+ent.h);
+  ctx.moveTo(cx, cy + 8);
+  ctx.lineTo(cx - 9 * Math.cos(walkAngle), cy + 22);
+  ctx.moveTo(cx, cy + 8);
+  ctx.lineTo(cx + 9 * Math.cos(walkAngle), cy + 22);
   ctx.stroke();
 
   if(isPlayer && ent.attacking){
-    ctx.lineWidth=3;
+    ctx.lineWidth = 3;
     ctx.strokeStyle="#ff88bb";
+    const armDir = ent.facing;
     ctx.beginPath();
-    ctx.moveTo(px+ent.w/2,py+15);
-    const armEndX = ent.facing>0 ? px+ent.w+18 : px-18;
-    ctx.lineTo(armEndX,py+10);
-    ctx.stroke();
-    ctx.strokeStyle="#ffaacc";
-    ctx.lineWidth=2;
-    ctx.beginPath();
-    if(ent.facing>0){
-      ctx.arc(px+ent.w+8,py+12,14, -0.6,0.6);
-    }else{
-      ctx.arc(px-8,py+12,14, Math.PI-0.6, Math.PI+0.6);
-    }
+    ctx.moveTo(cx, cy - 3);
+    ctx.lineTo(cx + armDir * 16, cy - 10);
     ctx.stroke();
   }else{
-    ctx.lineWidth=2.5;
-    ctx.strokeStyle=color;
+    // 手臂摆动
     ctx.beginPath();
-    ctx.moveTo(px+ent.w/2,py+15);
-    ctx.lineTo(px+ent.w/2-8,py+20);
-    ctx.moveTo(px+ent.w/2,py+15);
-    ctx.lineTo(px+ent.w/2+8,py+20);
+    ctx.moveTo(cx, cy - 4);
+    ctx.lineTo(cx - 8 * Math.cos(walkAngle), cy + 4);
+    ctx.moveTo(cx, cy - 4);
+    ctx.lineTo(cx + 8 * Math.cos(walkAngle), cy + 4);
     ctx.stroke();
   }
   ctx.restore();
@@ -740,7 +712,6 @@ function gameLoop(){
   requestAnimationFrame(gameLoop);
 }
 
-//按钮绑定
 document.getElementById("startBtn").onclick = ()=>{currentLevelIndex=0;startLevel(0);};
 document.getElementById("levelBtn").onclick = ()=>{renderLevelList();gameState=GameState.LEVEL;setPanel(levelPanel);};
 document.getElementById("backLevel").onclick = ()=>{gameState=GameState.HOME;setPanel(homeUI);};
