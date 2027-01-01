@@ -49,7 +49,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#050710}
 .pause-btn{padding:10px 24px;font-size:18px;border:none;border-radius:8px;background:#4488ff;color:#fff;cursor:pointer}
 .level-item{padding:10px 22px;font-size:18px;border-radius:8px;background:#223355;color:#fff;cursor:pointer}
 .level-item.locked{background:#222;color:#666;cursor:not-allowed}
-.reward-text{color:#8cf;font-size:18px}
+.reward-text{color:#8cf;font-size:18px;white-space:pre-line}
 .damage-number{
   position:absolute;
   color:#ffdd66;
@@ -131,9 +131,16 @@ const defaultSave = {
   maxHpBonus:0,
   atkBonus:0,
   unlockedLevel:0,
-  hasDash:false
+  hasDash:false,
+  levelRewarded:[]
 };
-let playerSave = JSON.parse(localStorage.getItem("neonBreakSave")) || {...defaultSave};
+let playerSave;
+try{
+  const raw = localStorage.getItem("neonBreakSave");
+  playerSave = raw ? JSON.parse(raw) : {...defaultSave};
+}catch(e){
+  playerSave = {...defaultSave};
+}
 function saveWrite(){
   localStorage.setItem("neonBreakSave", JSON.stringify(playerSave));
 }
@@ -168,6 +175,23 @@ const LEVELS = [
       {type:"normal",x:800,y:308}
     ],
     reward:{maxHpBonus:12,atkBonus:4,skill:"dash"}
+  },
+  {
+    name:"关卡三 · 奔袭",
+    platforms:[
+      {x:0,y:420,w:1400,h:24},
+      {x:180,y:350,w:100,h:16},
+      {x:400,y:290,w:120,h:16},
+      {x:620,y:330,w:110,h:16},
+      {x:850,y:260,w:160,h:16}
+    ],
+    enemies:[
+      {type:"dashEnemy",x:220,y:388},
+      {type:"normal",x:440,y:248},
+      {type:"dashEnemy",x:700,y:288},
+      {type:"normal",x:900,y:228}
+    ],
+    reward:{maxHpBonus:15,atkBonus:5,skill:null}
   }
 ];
 
@@ -356,7 +380,7 @@ function spawnDamageTextUI(displayX,displayY,value){
   animate();
 }
 
-const ENEMY = {PATROL:0,ALERT:1,CHASE:2,ATTACK:3,LOST:4,CHARGE:5};
+const ENEMY = {PATROL:0,ALERT:1,CHASE:2,ATTACK:3,LOST:4,CHARGE:5,CHARGE_WINDUP:6};
 let player = null;
 let enemies = [];
 let platforms = [];
@@ -375,7 +399,8 @@ function resetPlayer(){
     dashCooldown:0,
     isDashing:false,
     dashUntil:0,
-    walkAnim:0
+    walkAnim:0,
+    breathAnim:0
   };
 }
 
@@ -386,12 +411,12 @@ function makeEnemy(type,x,y){
     patrolStart:x,patrolRange:BALANCE.enemyPatrolRange,patrolDir:1,
     detectRange:BALANCE.enemyDetectRange,
     attackCooldown:0,knockbackX:0,knockbackY:0,
-    dead:false,walkAnim:0
+    dead:false,walkAnim:0,breathAnim:0,windupTimer:0
   };
   if(type==="normal"){
     return {...base, hp:BALANCE.enemyHp,maxHp:BALANCE.enemyHp,attackRange:BALANCE.enemyAttackRange,enemyAtk:BALANCE.enemyAtk};
   }else if(type==="dashEnemy"){
-    return {...base, hp:BALANCE.dashEnemyHp,maxHp:BALANCE.dashEnemyHp,attackRange:55,enemyAtk:BALANCE.dashEnemyChargeSpeed,chargeSpeed:BALANCE.dashEnemyChargeSpeed};
+    return {...base, hp:BALANCE.dashEnemyHp,maxHp:BALANCE.dashEnemyHp,attackRange:55,enemyAtk:BALANCE.dashEnemyAtk,chargeSpeed:BALANCE.dashEnemyChargeSpeed};
   }
 }
 
@@ -416,7 +441,7 @@ function resolveGround(ent){
   ent.onGround = false;
   for(let p of platforms){
     if(rectOverlap(ent,p)){
-      if(ent.vy>0 && ent.y+ent.h - ent.vy <= p.y+4){
+      if(ent.vy>0 && (ent.y+ent.h - ent.vy) <= p.y+4){
         ent.y = p.y - ent.h;
         ent.vy = 0;
         ent.onGround = true;
@@ -430,6 +455,7 @@ function updatePlayer(){
   player.knockbackX *= 0.82;
   player.knockbackY *= 0.82;
   if(player.dashCooldown>0) player.dashCooldown-=16;
+  player.breathAnim +=0.03;
 
   if(playerSave.hasDash && keys.dash && player.dashCooldown<=0 && !player.isDashing){
     player.isDashing=true;
@@ -510,6 +536,7 @@ function updateEnemy(e){
   e.knockbackX *=0.82;
   e.knockbackY *=0.82;
   e.vy +=0.45;
+  e.breathAnim +=0.025;
 
   if(e.type==="dashEnemy"){
     switch(e.state){
@@ -521,14 +548,18 @@ function updateEnemy(e){
         e.walkAnim+=0.18;
         break;
       case ENEMY.ALERT:
-        if(dist < e.detectRange) e.state = ENEMY.CHASE;
+        if(dist < e.detectRange) { e.state = ENEMY.CHASE; }
         else e.state = ENEMY.PATROL;
         break;
       case ENEMY.CHASE:
-        if(dist < e.attackRange) e.state = ENEMY.CHARGE;
+        if(dist < e.attackRange) { e.state = ENEMY.CHARGE_WINDUP; e.windupTimer=35; }
         else if(dist > e.detectRange*1.6) e.state = ENEMY.LOST;
         else e.x += Math.sign(dx)*BALANCE.enemySpeed;
         e.walkAnim+=0.18;
+        break;
+      case ENEMY.CHARGE_WINDUP:
+        e.windupTimer--;
+        if(e.windupTimer<=0){ e.state=ENEMY.CHARGE; }
         break;
       case ENEMY.CHARGE:
         e.x += Math.sign(dx)*e.chargeSpeed;
@@ -541,7 +572,7 @@ function updateEnemy(e){
           const offset = camera.getOffset();
           spawnDamageTextUI(player.x+player.w/2-offset.x, player.y-offset.y, e.enemyAtk);
         }
-        if(dist>80) e.state = ENEMY.CHASE;
+        if(dist>95) e.state = ENEMY.CHASE;
         break;
       case ENEMY.LOST:
         e.x += Math.sign(e.patrolStart - e.x)*1.1;
@@ -598,67 +629,106 @@ function checkWin(){
   const alive = enemies.filter(e=>!e.dead).length;
   if(alive ===0){
     const lv = LEVELS[currentLevelIndex];
-    playerSave.maxHpBonus += lv.reward.maxHpBonus||0;
-    playerSave.atkBonus += lv.reward.atkBonus||0;
-    if(lv.reward.skill==="dash") playerSave.hasDash=true;
+    const key = "lv_"+currentLevelIndex;
+    let infoText = "";
+    if(!playerSave.levelRewarded.includes(key)){
+      playerSave.maxHpBonus += lv.reward.maxHpBonus||0;
+      playerSave.atkBonus += lv.reward.atkBonus||0;
+      if(lv.reward.skill==="dash") playerSave.hasDash=true;
+      playerSave.levelRewarded.push(key);
+    }
     if(currentLevelIndex+1>playerSave.unlockedLevel){
       playerSave.unlockedLevel = currentLevelIndex+1;
     }
     saveWrite();
-
-    let infoText = `生命+${lv.reward.maxHpBonus||0}，攻击+${lv.reward.atkBonus||0}`;
+    infoText = `生命+${lv.reward.maxHpBonus||0}，攻击+${lv.reward.atkBonus||0}`;
     if(lv.reward.skill==="dash") infoText+="\n✅解锁新技能：冲刺！Shift或者点击【冲】按钮";
     document.getElementById("rewardInfo").innerText = infoText;
-
     gameState = GameState.REWARD;
     setPanel(rewardPanel);
   }
 }
 
-// 修复：带关节肢体的火柴人，以实体包围盒中心对齐，消除偏移
-function drawStickman(ent, offset, color, isPlayer=false){
+/**
+ * 赛博装甲骨骼火柴人
+ * baseX,baseY: 脚底坐标
+ */
+function drawCyberStickman(baseX, baseY, facing, walkAnim, breathAnim, attacking, isDash, isEnemy, enemyType){
   ctx.save();
-  const cx = ent.x + ent.w / 2 - offset.x;
-  const cy = ent.y - offset.y;
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 2.6;
-  ctx.fillStyle = color;
+  const breathOff = Math.sin(breathAnim)*1.2;
+  const hipY = baseY - 26 + breathOff;
+  const headY = hipY - 22;
+  const walkAngle = Math.sin(walkAnim) * 0.45;
 
-  const walkAngle = Math.sin(ent.walkAnim) * 0.4;
-  // 头
+  ctx.lineWidth = 2.4;
+  let mainColor = isEnemy ? (enemyType==="dashEnemy"?"#ffaa66":"#88aaff") : "#ff88bb";
+  ctx.strokeStyle = mainColor;
+  ctx.fillStyle = mainColor;
+
+  // 头盔+面罩
   ctx.beginPath();
-  ctx.arc(cx, cy - 14, 7, 0, Math.PI * 2);
+  ctx.arc(baseX, headY, 7.5,0,Math.PI*2);
   ctx.stroke();
-  // 躯干
+  ctx.fillStyle="#ffffff";
+  ctx.globalAlpha=0.7;
   ctx.beginPath();
-  ctx.moveTo(cx, cy - 7);
-  ctx.lineTo(cx, cy + 8);
+  ctx.arc(baseX+facing*2, headY-1, 3.2,0,Math.PI*2);
+  ctx.fill();
+  ctx.globalAlpha=1;
+
+  //躯干胸甲
+  ctx.strokeStyle=mainColor;
+  ctx.beginPath();
+  ctx.moveTo(baseX, headY+7);
+  ctx.lineTo(baseX, hipY);
   ctx.stroke();
 
-  // 腿部关节
+  //大腿-膝盖-小腿
   ctx.beginPath();
-  ctx.moveTo(cx, cy + 8);
-  ctx.lineTo(cx - 9 * Math.cos(walkAngle), cy + 22);
-  ctx.moveTo(cx, cy + 8);
-  ctx.lineTo(cx + 9 * Math.cos(walkAngle), cy + 22);
+  ctx.moveTo(baseX, hipY);
+  ctx.lineTo(baseX - 10*Math.cos(walkAngle), hipY+11);
+  ctx.lineTo(baseX - 10*Math.cos(walkAngle), baseY);
+  ctx.moveTo(baseX, hipY);
+  ctx.lineTo(baseX + 10*Math.cos(walkAngle), hipY+11);
+  ctx.lineTo(baseX + 10*Math.cos(walkAngle), baseY);
   ctx.stroke();
 
-  if(isPlayer && ent.attacking){
-    ctx.lineWidth = 3;
-    ctx.strokeStyle="#ff88bb";
-    const armDir = ent.facing;
+  //手臂
+  if(attacking){
+    ctx.lineWidth=3;
+    ctx.strokeStyle="#ffaacc";
     ctx.beginPath();
-    ctx.moveTo(cx, cy - 3);
-    ctx.lineTo(cx + armDir * 16, cy - 10);
+    ctx.moveTo(baseX, hipY-8);
+    ctx.lineTo(baseX + facing*20, hipY-14);
+    ctx.stroke();
+    //刀光弧线
+    ctx.strokeStyle="#ff88bb";
+    ctx.lineWidth=2;
+    ctx.beginPath();
+    ctx.arc(baseX+facing*12, hipY-12,14, facing>0?-0.7:Math.PI-0.7, facing>0?0.7:Math.PI+0.7);
     ctx.stroke();
   }else{
-    // 手臂摆动
+    ctx.lineWidth=2.4;
+    ctx.strokeStyle=mainColor;
     ctx.beginPath();
-    ctx.moveTo(cx, cy - 4);
-    ctx.lineTo(cx - 8 * Math.cos(walkAngle), cy + 4);
-    ctx.moveTo(cx, cy - 4);
-    ctx.lineTo(cx + 8 * Math.cos(walkAngle), cy + 4);
+    ctx.moveTo(baseX, hipY-8);
+    ctx.lineTo(baseX - 8*Math.cos(walkAngle), hipY-2);
+    ctx.moveTo(baseX, hipY-8);
+    ctx.lineTo(baseX + 8*Math.cos(walkAngle), hipY-2);
     ctx.stroke();
+  }
+
+  //冲刺拖影轮廓
+  if(isDash){
+    ctx.globalAlpha=0.25;
+    ctx.lineWidth=1.8;
+    ctx.beginPath();
+    ctx.arc(baseX, headY,7.5,0,Math.PI*2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(baseX,headY+7);ctx.lineTo(baseX,hipY);
+    ctx.stroke();
+    ctx.globalAlpha=1;
   }
   ctx.restore();
 }
@@ -672,27 +742,37 @@ function draw(){
   ctx.save();
   ctx.translate(-off.x, -off.y);
 
+  //绘制平台
   ctx.fillStyle="#384860";
   for(let p of platforms) ctx.fillRect(p.x,p.y,p.w,p.h);
 
+  //绘制玩家
   if(player){
     const isInvincible = performance.now() < player.invincibleUntil;
     if(!isInvincible || Math.floor(performance.now()/80)%2===0){
-      drawStickman(player, off, "#ff88bb", true);
+      const footX = player.x + player.w/2;
+      const footY = player.y + player.h;
+      drawCyberStickman(footX, footY, player.facing, player.walkAnim, player.breathAnim, player.attacking, player.isDashing, false, "normal");
     }
   }
 
+  //绘制敌人
   for(let e of enemies){
     if(e.dead) continue;
-    drawStickman(e, off, e.type==="dashEnemy"?"#ffaa66":"#88aaff",false);
+    const footX = e.x + e.w/2;
+    const footY = e.y + e.h;
+    drawCyberStickman(footX, footY, Math.sign(player.x-e.x), e.walkAnim, e.breathAnim, false, false, true, e.type);
+    //敌人血条
     ctx.fillStyle="#222";
     ctx.fillRect(e.x,e.y-8,e.w,3);
     ctx.fillStyle="#ff4455";
     ctx.fillRect(e.x,e.y-8, e.w*(e.hp/e.maxHp),3);
   }
   ctx.restore();
+
   drawParticles(off);
 
+  //玩家血条UI
   if(player){
     ctx.fillStyle="#222"; ctx.fillRect(10,10,104,12);
     ctx.fillStyle="#ff5577"; ctx.fillRect(12,12, 100*(player.hp/player.maxHp),8);
