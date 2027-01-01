@@ -6,7 +6,7 @@
 <title>霓虹断序</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-html,body{width:100%;height:100%;overflow:hidden;background:#050710;touch-action:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#050710}
 #wrap{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
 #gameCanvas{background:#0c101c}
 .ctrl{
@@ -41,10 +41,15 @@ html,body{width:100%;height:100%;overflow:hidden;background:#050710;touch-action
   transform:scale(0.95);
 }
 #fullBtn{position:absolute;top:10px;right:10px;padding:6px 12px;background:rgba(120,180,255,0.18);border:1px solid rgba(120,180,255,0.4);color:#b8d8ff;border-radius:6px;z-index:5}
+#pauseBtn{position:absolute;top:10px;right:90px;padding:6px 12px;background:rgba(255,200,80,0.22);border:1px solid rgba(255,200,80,0.5);color:#ffe8aa;border-radius:6px;z-index:5}
 #backInGame{position:absolute;top:10px;left:10px;padding:6px 12px;background:rgba(255,120,150,0.22);border:1px solid rgba(255,120,150,0.5);color:#ffb8cc;border-radius:6px;z-index:5}
-.ui-panel{position:absolute;inset:0;background:rgba(5,7,16,0.92);z-index:10;display:none;flex-direction:column;align-items:center;justify-content:center;gap:20px;color:#fff}
+.ui-panel{position:absolute;inset:0;background:rgba(5,7,16,0.96);z-index:10;display:none;flex-direction:column;align-items:center;justify-content:center;gap:20px;color:#fff}
 .ui-panel h2{font-size:26px}
 .homeBtn{padding:12px 28px;font-size:20px;border:none;border-radius:8px;background:#ff6699;color:#fff;cursor:pointer}
+.pause-btn{padding:10px 24px;font-size:18px;border:none;border-radius:8px;background:#4488ff;color:#fff;cursor:pointer}
+.level-item{padding:10px 22px;font-size:18px;border-radius:8px;background:#223355;color:#fff;cursor:pointer}
+.level-item.locked{background:#222;color:#666;cursor:not-allowed}
+.reward-text{color:#8cf;font-size:18px}
 .damage-number{
   position:absolute;
   color:#ffdd66;
@@ -57,27 +62,40 @@ html,body{width:100%;height:100%;overflow:hidden;background:#050710;touch-action
 </head>
 <body>
 <div id="wrap">
-  <div id="homeUI" class="ui-panel" style="z-index:10">
+  <div id="homeUI" class="ui-panel">
     <h1 style="font-size:36px;color:#ff88bb;text-shadow:0 0 12px #ff4488">霓虹断序</h1>
-    <button class="homeBtn" id="startBtn">开始游戏</button>
-    <button class="homeBtn" id="levelBtn">选择关卡（待完善）</button>
+    <button class="homeBtn" id="startBtn">快速开始（关卡1）</button>
+    <button class="homeBtn" id="levelBtn">选择关卡</button>
   </div>
-  <div id="levelPanel" class="ui-panel" style="z-index:11">
-    <h2>关卡选择</h2>
-    <p>后续添加关卡列表</p>
+
+  <div id="levelPanel" class="ui-panel">
+    <h2>选择关卡</h2>
+    <div id="levelList" style="display:flex;flex-direction:column;gap:12px;"></div>
     <button class="homeBtn" id="backLevel">返回主页</button>
   </div>
-  <div id="winPanel" class="ui-panel" style="z-index:12">
+
+  <div id="rewardPanel" class="ui-panel">
     <h2>🎉 关卡胜利！</h2>
-    <button class="homeBtn" id="winHome">返回主页</button>
+    <div class="reward-text" id="rewardInfo"></div>
+    <button class="homeBtn" id="rewardNext">下一关</button>
+    <button class="homeBtn" id="rewardHome">返回主页</button>
   </div>
-  <div id="losePanel" class="ui-panel" style="z-index:12">
+
+  <div id="pausePanel" class="ui-panel">
+    <h2>⏸ 游戏暂停</h2>
+    <button class="pause-btn" id="resumeBtn">继续游戏</button>
+    <button class="pause-btn" id="pauseRestart">重新挑战</button>
+    <button class="pause-btn" id="pauseHome">返回主页</button>
+  </div>
+
+  <div id="losePanel" class="ui-panel">
     <h2>💀 任务失败</h2>
     <button class="homeBtn" id="loseRestart">重新挑战</button>
     <button class="homeBtn" id="loseHome">返回主页</button>
   </div>
 
   <button id="backInGame">返回主页</button>
+  <button id="pauseBtn">暂停</button>
   <button id="fullBtn">全屏</button>
   <canvas id="gameCanvas"></canvas>
   <div id="damageContainer"></div>
@@ -87,80 +105,103 @@ html,body{width:100%;height:100%;overflow:hidden;background:#050710;touch-action
       <div class="ctrl-btn" data-key="right">→</div>
     </div>
     <div class="ctrl-group">
+      <div class="ctrl-btn" data-key="dash">冲</div>
       <div class="ctrl-btn" data-key="jump">跳</div>
       <div class="ctrl-btn" data-key="attack">攻</div>
     </div>
   </div>
 </div>
-
-<script type="module">
-import 'https://esm.sh/number-flow'
-import bezier from 'https://esm.sh/bezier-easing'
-
+<script>
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 const damageContainer = document.getElementById("damageContainer");
-const cameraEase = bezier(0.22, 0.61, 0.36, 1);
-const easeSpeed = 0.06;
 
-function resize(){
-  const w = Math.min(window.innerWidth,900);
-  const h = Math.min(window.innerHeight,500);
-  canvas.width = w; canvas.height = h;
+// ========== 游戏状态枚举 ==========
+const GameState = {
+  HOME:"home",
+  LEVEL:"level",
+  PLAYING:"playing",
+  PAUSED:"paused",
+  REWARD:"reward",
+  LOSE:"lose"
+};
+let gameState = GameState.HOME;
+let currentLevelIndex = 0;
+
+// ========== 全局存档 localStorage ==========
+const defaultSave = {
+  maxHpBonus:0,
+  atkBonus:0,
+  unlockedLevel:0,
+  hasDash:false
+};
+let playerSave = JSON.parse(localStorage.getItem("neonBreakSave")) || {...defaultSave};
+function saveWrite(){
+  localStorage.setItem("neonBreakSave", JSON.stringify(playerSave));
 }
-resize();
-window.addEventListener("resize",resize);
 
-const homeUI = document.getElementById("homeUI");
-const levelPanel = document.getElementById("levelPanel");
-const winPanel = document.getElementById("winPanel");
-const losePanel = document.getElementById("losePanel");
-const backInGame = document.getElementById("backInGame");
-
-function showPanel(el){
-  homeUI.style.display="none";levelPanel.style.display="none";winPanel.style.display="none";losePanel.style.display="none";
-  if(el) el.style.display="flex";
-}
-showPanel(homeUI);
-
-// 按键状态
-const keys = {left:false,right:false,jump:false,attack:false};
-const btnList = document.querySelectorAll(".ctrl-btn");
-btnList.forEach(btn=>{
-  const keyName = btn.dataset.key;
-  const set = (val)=>{
-    keys[keyName] = val;
-    btn.classList.toggle("active", val);
+// ========== 关卡配置表（新增关卡在这里添加） ==========
+const LEVELS = [
+  {
+    name:"关卡一 · 苏醒",
+    platforms:[
+      {x:0,y:420,w:1200,h:24},
+      {x:260,y:340,w:140,h:16},
+      {x:520,y:270,w:130,h:16},
+      {x:760,y:350,w:150,h:16}
+    ],
+    enemies:[
+      {type:"normal",x:320,y:388},
+      {type:"normal",x:600,y:238},
+      {type:"normal",x:820,y:318}
+    ],
+    reward:{maxHpBonus:10,atkBonus:3,skill:null}
+  },
+  {
+    name:"关卡二 · 突袭",
+    platforms:[
+      {x:0,y:420,w:1200,h:24},
+      {x:220,y:330,w:120,h:16},
+      {x:480,y:260,w:140,h:16},
+      {x:700,y:340,w:180,h:16}
+    ],
+    enemies:[
+      {type:"normal",x:260,y:388},
+      {type:"dashEnemy",x:550,y:228},
+      {type:"normal",x:800,y:308}
+    ],
+    reward:{maxHpBonus:12,atkBonus:4,skill:"dash"}
   }
-  // 触摸
-  btn.addEventListener("touchstart",e=>{e.preventDefault(); set(true);})
-  btn.addEventListener("touchend",()=>set(false))
-  btn.addEventListener("touchcancel",()=>set(false))
-  // 鼠标
-  btn.addEventListener("mousedown",()=>set(true))
-  btn.addEventListener("mouseup",()=>set(false))
-  btn.addEventListener("mouseleave",()=>set(false))
-})
+];
 
-// 飘字生成
-function spawnDamageText(worldX, worldY, value){
-  const off = camera.getOffset();
-  const el = document.createElement("number-flow");
-  el.className = "damage-number";
-  el.style.left = (worldX - off.x) + "px";
-  el.style.top = (worldY - off.y) + "px";
-  el.value = 0;
-  damageContainer.appendChild(el);
-  el.update(value);
-  let life = 50;
-  function animate(){
-    life--;
-    el.style.top = parseFloat(el.style.top) - 1.2 + "px";
-    el.style.opacity = life / 50;
-    if(life > 0) requestAnimationFrame(animate);
-    else el.remove();
-  }
-  animate();
+// ========== 平衡数值常量 ==========
+const BALANCE = {
+  playerBaseMaxHp:100,
+  playerBaseAtk:25,
+  playerSpeed:4,
+  jumpPower:-13,
+  gravity:0.45,
+  playerInvincibleTime:900,
+
+  dashCostTime:450,
+  dashPower:11,
+  dashInvincibleTime:180,
+
+  enemyHp:60,
+  enemyAtk:15,
+  enemySpeed:1.8,
+  enemyDetectRange:130,
+  enemyAttackRange:42,
+  enemyPatrolRange:90,
+
+  dashEnemyHp:70,
+  dashEnemyAtk:18,
+  dashEnemyChargeSpeed:4.2
+};
+
+// 简易贝塞尔缓动
+function bezierEase(t){
+  return t<0.5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2;
 }
 
 // 相机
@@ -171,13 +212,13 @@ const camera = {
     this.targetY = target.y - canvas.height/2;
   },
   update(){
+    const easeSpeed = 0.06;
     const dx = this.targetX - this.x;
     const dy = this.targetY - this.y;
     const t = Math.min(1, easeSpeed * Math.hypot(dx, dy));
-    const p = cameraEase(t);
+    const p = bezierEase(t);
     this.x += dx * p;
     this.y += dy * p;
-
     if(this.shakeTime>0){
       this.shakeX = (Math.random()-0.5)*this.shakeTime;
       this.shakeY = (Math.random()-0.5)*this.shakeTime;
@@ -188,50 +229,201 @@ const camera = {
 };
 function screenShake(amt){camera.shakeTime = amt;}
 
-const player = {
-  x:120,y:300,w:28,h:38,
-  vx:0,vy:0,speed:4,jumpPower:-11,gravity:0.45,
-  hp:100,maxHp:100,onGround:false,facing:1,
-  attacking:false,atkTimer:0,atkBox:{x:0,y:0,w:40,h:32},
-  knockbackX:0,knockbackY:0
-};
-
-const ENEMY = {PATROL:0,ALERT:1,CHASE:2,ATTACK:3,LOST:4};
-function makeEnemy(x,y){
-  return {
-    x,y,w:26,h:32,vx:0,vy:0,
-    hp:40,maxHp:40,state:ENEMY.PATROL,
-    patrolStart:x,patrolRange:90,patrolDir:1,
-    detectRange:130,attackRange:42,
-    attackCooldown:0,knockbackX:0,knockbackY:0
+// 粒子系统
+let slashParticles = [];
+let dashTrail = [];
+function spawnSlashParticles(x,y){
+  for(let i=0;i<8;i++){
+    slashParticles.push({
+      x:x,y:y,
+      vx:(Math.random()-0.5)*6,
+      vy:(Math.random()-0.5)*6,
+      life:25,
+      color:Math.random()>0.5?"#ff88bb":"#88ddff"
+    })
   }
 }
-let enemies = [];
-let platforms = [
-  {x:0,y:420,w:1200,h:24},
-  {x:260,y:340,w:140,h:16},
-  {x:520,y:270,w:130,h:16},
-  {x:760,y:350,w:150,h:16}
-];
-
-document.getElementById("startBtn").onclick = startGame;
-document.getElementById("levelBtn").onclick = ()=>showPanel(levelPanel);
-document.getElementById("backLevel").onclick = ()=>showPanel(homeUI);
-document.getElementById("winHome").onclick = ()=>showPanel(homeUI);
-document.getElementById("loseHome").onclick = ()=>showPanel(homeUI);
-document.getElementById("loseRestart").onclick = startGame;
-backInGame.onclick = ()=>showPanel(homeUI);
-document.getElementById("fullBtn").onclick = ()=>document.documentElement.requestFullscreen?.();
-
-function startGame(){
-  player.x = 120; player.y = 300;
-  player.vx = player.vy = 0; player.hp = player.maxHp;
-  player.attacking = false; player.atkTimer = 0;
-  enemies = [makeEnemy(320,388), makeEnemy(600,238), makeEnemy(820,318)];
-  damageContainer.innerHTML = "";
-  showPanel(null);
+function pushDashTrail(px,py){
+  dashTrail.push({x:px,y:py,life:14});
+}
+function updateParticles(){
+  for(let p of slashParticles){
+    p.x+=p.vx; p.y+=p.vy;
+    p.life--;
+  }
+  slashParticles = slashParticles.filter(p=>p.life>0);
+  for(let t of dashTrail){ t.life--; }
+  dashTrail = dashTrail.filter(t=>t.life>0);
+}
+function drawParticles(offset){
+  for(let p of slashParticles){
+    ctx.fillStyle=p.color;
+    ctx.globalAlpha = p.life/25;
+    ctx.fillRect(p.x-offset.x, p.y-offset.y,4,4);
+  }
+  for(let t of dashTrail){
+    ctx.fillStyle="#66aaff";
+    ctx.globalAlpha = t.life/14*0.4;
+    ctx.fillRect(t.x-offset.x, t.y-offset.y,6,6);
+  }
+  ctx.globalAlpha=1;
 }
 
+// UI面板
+const homeUI = document.getElementById("homeUI");
+const levelPanel = document.getElementById("levelPanel");
+const rewardPanel = document.getElementById("rewardPanel");
+const pausePanel = document.getElementById("pausePanel");
+const losePanel = document.getElementById("losePanel");
+const backInGame = document.getElementById("backInGame");
+const pauseBtn = document.getElementById("pauseBtn");
+const levelList = document.getElementById("levelList");
+
+function hideAllPanels(){
+  homeUI.style.display="none";
+  levelPanel.style.display="none";
+  rewardPanel.style.display="none";
+  pausePanel.style.display="none";
+  losePanel.style.display="none";
+}
+function setPanel(panelEl){
+  hideAllPanels();
+  if(panelEl) panelEl.style.display="flex";
+}
+
+// 渲染关卡选择列表
+function renderLevelList(){
+  levelList.innerHTML="";
+  LEVELS.forEach((lv,idx)=>{
+    const div = document.createElement("button");
+    div.className = "level-item"+(idx>playerSave.unlockedLevel?" locked":"");
+    div.textContent = lv.name;
+    div.onclick = ()=>{
+      if(idx<=playerSave.unlockedLevel){
+        currentLevelIndex = idx;
+        startLevel(currentLevelIndex);
+      }
+    };
+    levelList.appendChild(div);
+  })
+}
+
+// 画布大小
+function resize(){
+  const w = Math.min(window.innerWidth,900);
+  const h = Math.min(window.innerHeight,500);
+  canvas.width = w; canvas.height = h;
+}
+resize();
+window.addEventListener("resize",resize);
+
+// 按键
+const keys = {left:false,right:false,jump:false,attack:false,dash:false};
+const btnList = document.querySelectorAll(".ctrl-btn");
+btnList.forEach(btn=>{
+  const keyName = btn.dataset.key;
+  const set = (val)=>{
+    keys[keyName] = val;
+    btn.classList.toggle("active", val);
+  }
+  btn.addEventListener("pointerdown",e=>{e.preventDefault();set(true);})
+  btn.addEventListener("pointerup",()=>set(false))
+  btn.addEventListener("pointerleave",()=>set(false))
+})
+
+window.addEventListener("keydown",e=>{
+  if(e.key.toLowerCase()==="p"){
+    if(gameState===GameState.PLAYING){
+      gameState=GameState.PAUSED;
+      setPanel(pausePanel);
+    }else if(gameState===GameState.PAUSED){
+      gameState=GameState.PLAYING;
+      hideAllPanels();
+    }
+  }
+  if(e.key==="Shift" && playerSave.hasDash && gameState===GameState.PLAYING){
+    keys.dash=true;
+  }
+})
+window.addEventListener("keyup",e=>{
+  if(e.key==="Shift") keys.dash=false;
+})
+
+// 伤害飘字UI
+function spawnDamageTextUI(displayX,displayY,value){
+  const el = document.createElement("div");
+  el.className = "damage-number";
+  el.textContent = value;
+  el.style.left = displayX+"px";
+  el.style.top = displayY+"px";
+  damageContainer.appendChild(el);
+  let life = 50;
+  function animate(){
+    life--;
+    el.style.top = parseFloat(el.style.top) -1.2 +"px";
+    el.style.opacity = life/50;
+    if(life>0) requestAnimationFrame(animate);
+    else el.remove();
+  }
+  animate();
+}
+
+// 实体定义
+const ENEMY = {PATROL:0,ALERT:1,CHASE:2,ATTACK:3,LOST:4,CHARGE:5};
+let player = null;
+let enemies = [];
+let platforms = [];
+
+function resetPlayer(){
+  const maxHp = BALANCE.playerBaseMaxHp + playerSave.maxHpBonus;
+  const atk = BALANCE.playerBaseAtk + playerSave.atkBonus;
+  player = {
+    x:120,y:300,w:28,h:38,
+    vx:0,vy:0,speed:BALANCE.playerSpeed,jumpPower:BALANCE.jumpPower,gravity:BALANCE.gravity,
+    hp:maxHp,maxHp:maxHp,atk:atk,
+    onGround:false,facing:1,
+    attacking:false,atkTimer:0,atkBox:{x:0,y:0,w:40,h:32},
+    knockbackX:0,knockbackY:0,
+    invincibleUntil:0,
+    dashCooldown:0,
+    isDashing:false,
+    dashUntil:0,
+    walkAnim:0
+  };
+}
+
+function makeEnemy(type,x,y){
+  const base = {
+    x,y,w:26,h:32,vx:0,vy:0,
+    state:ENEMY.PATROL,
+    patrolStart:x,patrolRange:BALANCE.enemyPatrolRange,patrolDir:1,
+    detectRange:BALANCE.enemyDetectRange,
+    attackCooldown:0,knockbackX:0,knockbackY:0,
+    dead:false,walkAnim:0
+  };
+  if(type==="normal"){
+    return {...base, hp:BALANCE.enemyHp,maxHp:BALANCE.enemyHp,attackRange:BALANCE.enemyAttackRange,enemyAtk:BALANCE.enemyAtk};
+  }else if(type==="dashEnemy"){
+    return {...base, hp:BALANCE.dashEnemyHp,maxHp:BALANCE.dashEnemyHp,attackRange:55,enemyAtk:BALANCE.dashEnemyChargeSpeed,chargeSpeed:BALANCE.dashEnemyChargeSpeed};
+  }
+}
+
+// 加载指定关卡
+function startLevel(lvIdx){
+  const lv = LEVELS[lvIdx];
+  platforms = JSON.parse(JSON.stringify(lv.platforms));
+  enemies = [];
+  lv.enemies.forEach(e=>{
+    enemies.push(makeEnemy(e.type,e.x,e.y));
+  })
+  resetPlayer();
+  damageContainer.innerHTML="";
+  slashParticles=[]; dashTrail=[];
+  hideAllPanels();
+  gameState = GameState.PLAYING;
+}
+
+// 碰撞
 function rectOverlap(a,b){
   return a.x < b.x+b.w && a.x+a.w > b.x && a.y < b.y+b.h && a.y+a.h > b.y;
 }
@@ -248,135 +440,298 @@ function resolveGround(ent){
   }
 }
 
+// 更新玩家
 function updatePlayer(){
+  const now = performance.now();
   player.knockbackX *= 0.82;
   player.knockbackY *= 0.82;
-  let moveX = 0;
-  if(keys.left) moveX -= player.speed;
-  if(keys.right) moveX += player.speed;
-  player.vx = moveX + player.knockbackX;
-  if(moveX !== 0) player.facing = moveX>0 ? 1 : -1;
+  if(player.dashCooldown>0) player.dashCooldown-=16;
 
-  if(keys.jump && player.onGround){
+  //冲刺逻辑
+  if(playerSave.hasDash && keys.dash && player.dashCooldown<=0 && !player.isDashing){
+    player.isDashing=true;
+    player.dashUntil = now + BALANCE.dashInvincibleTime;
+    player.invincibleUntil = Math.max(player.invincibleUntil, player.dashUntil);
+    player.dashCooldown = BALANCE.dashCostTime;
+    player.vx = player.facing * BALANCE.dashPower;
+    player.vy = 0;
+  }
+  if(player.isDashing){
+    pushDashTrail(player.x+player.w/2, player.y+player.h/2);
+    if(now>player.dashUntil){
+      player.isDashing=false;
+    }
+  }
+
+  let moveX = 0;
+  if(!player.isDashing){
+    if(keys.left) moveX -= player.speed;
+    if(keys.right) moveX += player.speed;
+  }
+  if(!player.isDashing){
+    player.vx = moveX + player.knockbackX;
+  }
+
+  if(moveX!==0 && !player.isDashing){
+    player.facing = moveX>0?1:-1;
+    player.walkAnim +=0.22;
+  }else if(!player.isDashing){
+    player.walkAnim=0;
+  }
+
+  if(keys.jump && player.onGround && !player.isDashing){
     player.vy = player.jumpPower;
     player.onGround = false;
   }
-  player.vy += player.gravity;
+  if(!player.isDashing) player.vy += player.gravity;
+
   player.x += player.vx;
   player.y += player.vy;
   resolveGround(player);
 
   if(player.attacking){
     player.atkTimer--;
-    if(player.atkTimer <= 0) player.attacking = false;
+    if(player.atkTimer <=0) player.attacking = false;
   }
-  if(keys.attack && !player.attacking){
+  if(keys.attack && !player.attacking && !player.isDashing){
     player.attacking = true;
     player.atkTimer = 12;
     player.atkBox.x = player.facing>0 ? player.x+player.w : player.x-38;
     player.atkBox.y = player.y+4;
     player.atkBox.w = 38; player.atkBox.h = 28;
+    spawnSlashParticles(player.atkBox.x+player.atkBox.w/2, player.atkBox.y);
     for(let e of enemies){
-      if(rectOverlap(player.atkBox,e)){
-        const dmg = 18;
-        e.hp -= dmg;
-        e.knockbackX = player.facing * 5;
+      if(!e.dead && rectOverlap(player.atkBox,e)){
+        e.hp -= player.atk;
+        e.knockbackX = player.facing *5;
         e.knockbackY = -3.5;
         screenShake(6);
-        spawnDamageText(e.x + e.w/2, e.y, dmg);
+        const offset = camera.getOffset();
+        spawnDamageTextUI(e.x+e.w/2-offset.x, e.y-offset.y, player.atk);
+        if(e.hp <=0) e.dead=true;
       }
     }
   }
-  if(player.hp <= 0) showPanel(losePanel);
+
+  if(player.hp <=0){
+    gameState = GameState.LOSE;
+    setPanel(losePanel);
+  }
 }
 
+//敌人更新
 function updateEnemy(e){
+  if(e.dead) return;
   const dx = player.x - e.x;
   const dy = player.y - e.y;
   const dist = Math.hypot(dx,dy);
-  e.knockbackX *= 0.82;
-  e.knockbackY *= 0.82;
-  e.vy += 0.45;
+  e.knockbackX *=0.82;
+  e.knockbackY *=0.82;
+  e.vy +=0.45;
 
-  switch(e.state){
-    case ENEMY.PATROL:
-      e.x += e.patrolDir * 1.2;
-      if(e.x > e.patrolStart + e.patrolRange) e.patrolDir = -1;
-      if(e.x < e.patrolStart - e.patrolRange) e.patrolDir = 1;
-      if(dist < e.detectRange) e.state = ENEMY.ALERT;
-      break;
-    case ENEMY.ALERT:
-      if(dist < e.detectRange){
-        e.state = ENEMY.CHASE;
-      }else e.state = ENEMY.PATROL;
-      break;
-    case ENEMY.CHASE:
-      if(dist < e.attackRange) e.state = ENEMY.ATTACK;
-      else if(dist > e.detectRange * 1.6) e.state = ENEMY.LOST;
-      else e.x += Math.sign(dx)*2.2;
-      break;
-    case ENEMY.ATTACK:
-      e.attackCooldown--;
-      if(e.attackCooldown <= 0){
-        if(rectOverlap(player,e)){
-          const dmg = 12;
-          player.hp -= dmg;
-          player.knockbackX = Math.sign(player.x-e.x)*6;
+  if(e.type==="dashEnemy"){
+    switch(e.state){
+      case ENEMY.PATROL:
+        e.x += e.patrolDir * BALANCE.enemySpeed;
+        if(e.x > e.patrolStart + e.patrolRange) e.patrolDir = -1;
+        if(e.x < e.patrolStart - e.patrolRange) e.patrolDir = 1;
+        if(dist < e.detectRange) e.state = ENEMY.ALERT;
+        e.walkAnim+=0.18;
+        break;
+      case ENEMY.ALERT:
+        if(dist < e.detectRange) e.state = ENEMY.CHASE;
+        else e.state = ENEMY.PATROL;
+        break;
+      case ENEMY.CHASE:
+        if(dist < e.attackRange) e.state = ENEMY.CHARGE;
+        else if(dist > e.detectRange*1.6) e.state = ENEMY.LOST;
+        else e.x += Math.sign(dx)*BALANCE.enemySpeed;
+        e.walkAnim+=0.18;
+        break;
+      case ENEMY.CHARGE:
+        e.x += Math.sign(dx)*e.chargeSpeed;
+        if(rectOverlap(player,e) && performance.now()>player.invincibleUntil){
+          player.hp -= e.enemyAtk;
+          player.knockbackX = Math.sign(player.x-e.x)*7;
           player.knockbackY = -4;
+          player.invincibleUntil = performance.now()+BALANCE.playerInvincibleTime;
           screenShake(8);
-          spawnDamageText(player.x + player.w/2, player.y, dmg);
+          const offset = camera.getOffset();
+          spawnDamageTextUI(player.x+player.w/2-offset.x, player.y-offset.y, e.enemyAtk);
         }
-        e.attackCooldown = 55;
-      }
-      if(dist > e.attackRange + 8) e.state = ENEMY.CHASE;
-      break;
-    case ENEMY.LOST:
-      e.x += Math.sign(e.patrolStart - e.x)*1.1;
-      if(Math.abs(e.x - e.patrolStart) < 12) e.state = ENEMY.PATROL;
-      break;
+        if(dist>80) e.state = ENEMY.CHASE;
+        break;
+      case ENEMY.LOST:
+        e.x += Math.sign(e.patrolStart - e.x)*1.1;
+        if(Math.abs(e.x-e.patrolStart)<12) e.state = ENEMY.PATROL;
+        break;
+    }
+  }else{
+    switch(e.state){
+      case ENEMY.PATROL:
+        e.x += e.patrolDir * BALANCE.enemySpeed;
+        if(e.x > e.patrolStart + e.patrolRange) e.patrolDir = -1;
+        if(e.x < e.patrolStart - e.patrolRange) e.patrolDir = 1;
+        if(dist < e.detectRange) e.state = ENEMY.ALERT;
+        e.walkAnim+=0.18;
+        break;
+      case ENEMY.ALERT:
+        if(dist < e.detectRange) e.state = ENEMY.CHASE;
+        else e.state = ENEMY.PATROL;
+        break;
+      case ENEMY.CHASE:
+        if(dist < e.attackRange) e.state = ENEMY.ATTACK;
+        else if(dist > e.detectRange*1.6) e.state = ENEMY.LOST;
+        else e.x += Math.sign(dx)*BALANCE.enemySpeed;
+        e.walkAnim+=0.18;
+        break;
+      case ENEMY.ATTACK:
+        e.attackCooldown--;
+        if(e.attackCooldown <=0){
+          if(rectOverlap(player,e) && performance.now()>player.invincibleUntil){
+            player.hp -= e.enemyAtk;
+            player.knockbackX = Math.sign(player.x-e.x)*6;
+            player.knockbackY = -4;
+            player.invincibleUntil = performance.now()+BALANCE.playerInvincibleTime;
+            screenShake(8);
+            const offset = camera.getOffset();
+            spawnDamageTextUI(player.x+player.w/2-offset.x, player.y-offset.y, e.enemyAtk);
+          }
+          e.attackCooldown = 55;
+        }
+        if(dist > e.attackRange+8) e.state = ENEMY.CHASE;
+        break;
+      case ENEMY.LOST:
+        e.x += Math.sign(e.patrolStart - e.x)*1.1;
+        if(Math.abs(e.x-e.patrolStart)<12) e.state = ENEMY.PATROL;
+        break;
+    }
   }
   e.x += e.knockbackX;
   e.y += e.knockbackY;
   resolveGround(e);
-  if(e.hp <= 0) e.dead = true;
 }
 
 function checkWin(){
-  if(enemies.length && enemies.every(e=>e.dead)) showPanel(winPanel);
+  const alive = enemies.filter(e=>!e.dead).length;
+  if(alive ===0){
+    const lv = LEVELS[currentLevelIndex];
+    //应用奖励
+    playerSave.maxHpBonus += lv.reward.maxHpBonus||0;
+    playerSave.atkBonus += lv.reward.atkBonus||0;
+    if(lv.reward.skill==="dash") playerSave.hasDash=true;
+    if(currentLevelIndex+1>playerSave.unlockedLevel){
+      playerSave.unlockedLevel = currentLevelIndex+1;
+    }
+    saveWrite();
+
+    //显示奖励文本
+    let infoText = `生命+${lv.reward.maxHpBonus||0}，攻击+${lv.reward.atkBonus||0}`;
+    if(lv.reward.skill==="dash") infoText+="\n✅解锁新技能：冲刺！Shift或者点击【冲】按钮";
+    document.getElementById("rewardInfo").innerText = infoText;
+
+    gameState = GameState.REWARD;
+    setPanel(rewardPanel);
+  }
+}
+
+//绘制火柴人
+function drawStickman(ent, offset, color, isPlayer=false){
+  ctx.save();
+  const px = ent.x - offset.x;
+  const py = ent.y - offset.y;
+  ctx.strokeStyle = color;
+  ctx.lineWidth=2.5;
+  ctx.fillStyle=color;
+  const legSwing = Math.sin(ent.walkAnim)*6;
+  //头
+  ctx.beginPath();
+  ctx.arc(px+ent.w/2, py+6,7,0,Math.PI*2);
+  ctx.stroke();
+  //躯干
+  ctx.beginPath();
+  ctx.moveTo(px+ent.w/2,py+13);
+  ctx.lineTo(px+ent.w/2,py+24);
+  ctx.stroke();
+  //腿
+  ctx.beginPath();
+  ctx.moveTo(px+ent.w/2,py+24);
+  ctx.lineTo(px+ent.w/2-6+legSwing,py+ent.h);
+  ctx.moveTo(px+ent.w/2,py+24);
+  ctx.lineTo(px+ent.w/2+6-legSwing,py+ent.h);
+  ctx.stroke();
+
+  if(isPlayer && ent.attacking){
+    ctx.lineWidth=3;
+    ctx.strokeStyle="#ff88bb";
+    ctx.beginPath();
+    ctx.moveTo(px+ent.w/2,py+15);
+    const armEndX = ent.facing>0 ? px+ent.w+18 : px-18;
+    ctx.lineTo(armEndX,py+10);
+    ctx.stroke();
+    ctx.strokeStyle="#ffaacc";
+    ctx.lineWidth=2;
+    ctx.beginPath();
+    if(ent.facing>0){
+      ctx.arc(px+ent.w+8,py+12,14, -0.6,0.6);
+    }else{
+      ctx.arc(px-8,py+12,14, Math.PI-0.6, Math.PI+0.6);
+    }
+    ctx.stroke();
+  }else{
+    ctx.lineWidth=2.5;
+    ctx.strokeStyle=color;
+    ctx.beginPath();
+    ctx.moveTo(px+ent.w/2,py+15);
+    ctx.lineTo(px+ent.w/2-8,py+20);
+    ctx.moveTo(px+ent.w/2,py+15);
+    ctx.lineTo(px+ent.w/2+8,py+20);
+    ctx.stroke();
+  }
+  ctx.restore();
 }
 
 function draw(){
+  ctx.fillStyle="#0c101c";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  if(gameState===GameState.HOME || gameState===GameState.LEVEL) return;
+
   const off = camera.getOffset();
-  ctx.fillStyle="#0c101c"; ctx.fillRect(0,0,canvas.width,canvas.height);
   ctx.save();
   ctx.translate(-off.x, -off.y);
 
   ctx.fillStyle="#384860";
   for(let p of platforms) ctx.fillRect(p.x,p.y,p.w,p.h);
 
-  ctx.fillStyle="#ff88bb";
-  ctx.fillRect(player.x,player.y,player.w,player.h);
-  if(player.attacking){
-    ctx.fillStyle="#fff";
-    ctx.fillRect(player.atkBox.x,player.atkBox.y,player.atkBox.w,player.atkBox.h);
+  if(player){
+    const isInvincible = performance.now() < player.invincibleUntil;
+    if(!isInvincible || Math.floor(performance.now()/80)%2===0){
+      drawStickman(player, off, "#ff88bb", true);
+    }
   }
 
   for(let e of enemies){
     if(e.dead) continue;
-    ctx.fillStyle="#88aaff";
-    ctx.fillRect(e.x,e.y,e.w,e.h);
+    drawStickman(e, off, e.type==="dashEnemy"?"#ffaa66":"#88aaff",false);
+    ctx.fillStyle="#222";
+    ctx.fillRect(e.x,e.y-8,e.w,3);
+    ctx.fillStyle="#ff4455";
+    ctx.fillRect(e.x,e.y-8, e.w*(e.hp/e.maxHp),3);
   }
   ctx.restore();
+  drawParticles(off);
 
-  ctx.fillStyle="#333"; ctx.fillRect(10,10,104,12);
-  ctx.fillStyle="#ff5577"; ctx.fillRect(12,12,player.hp,8);
+  if(player){
+    ctx.fillStyle="#222"; ctx.fillRect(10,10,104,12);
+    ctx.fillStyle="#ff5577"; ctx.fillRect(12,12, 100*(player.hp/player.maxHp),8);
+  }
 }
 
 function gameLoop(){
-  if(!homeUI.style.display && !levelPanel.style.display && !winPanel.style.display && !losePanel.style.display){
+  if(gameState === GameState.PLAYING){
     updatePlayer();
-    for(let e of enemies) if(!e.dead) updateEnemy(e);
-    enemies = enemies.filter(e=>!e.dead);
+    for(let e of enemies) updateEnemy(e);
+    updateParticles();
     checkWin();
     camera.follow(player);
     camera.update();
@@ -384,6 +739,40 @@ function gameLoop(){
   draw();
   requestAnimationFrame(gameLoop);
 }
+
+//按钮绑定
+document.getElementById("startBtn").onclick = ()=>{currentLevelIndex=0;startLevel(0);};
+document.getElementById("levelBtn").onclick = ()=>{renderLevelList();gameState=GameState.LEVEL;setPanel(levelPanel);};
+document.getElementById("backLevel").onclick = ()=>{gameState=GameState.HOME;setPanel(homeUI);};
+
+document.getElementById("rewardNext").onclick = ()=>{
+  if(currentLevelIndex+1 < LEVELS.length){
+    currentLevelIndex+=1;
+    startLevel(currentLevelIndex);
+  }else{
+    gameState=GameState.HOME;setPanel(homeUI);
+  }
+};
+document.getElementById("rewardHome").onclick = ()=>{gameState=GameState.HOME;setPanel(homeUI);};
+
+document.getElementById("loseHome").onclick = ()=>{gameState=GameState.HOME;setPanel(homeUI);};
+document.getElementById("loseRestart").onclick = ()=>startLevel(currentLevelIndex);
+
+pauseBtn.onclick = ()=>{
+  if(gameState===GameState.PLAYING){
+    gameState=GameState.PAUSED;
+    setPanel(pausePanel);
+  }
+};
+document.getElementById("resumeBtn").onclick = ()=>{gameState=GameState.PLAYING; hideAllPanels();};
+document.getElementById("pauseRestart").onclick = startLevel.bind(null,currentLevelIndex);
+document.getElementById("pauseHome").onclick = ()=>{gameState=GameState.HOME; setPanel(homeUI);};
+
+backInGame.onclick = ()=>{gameState=GameState.HOME;setPanel(homeUI);};
+document.getElementById("fullBtn").onclick = ()=>document.documentElement.requestFullscreen?.();
+
+renderLevelList();
+setPanel(homeUI);
 gameLoop();
 </script>
 </body>
