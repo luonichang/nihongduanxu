@@ -2,637 +2,404 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>霓虹断序</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-html,body{width:100%;height:100%;overflow:hidden;background:#050710;font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;color:#eaf6ff}
-button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
-#wrap{position:fixed;inset:0;overflow:hidden;background:#050710}
-#gameCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-.ui-panel{position:absolute;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:22px;text-align:center;background:radial-gradient(circle at 50% 30%,rgba(42,26,82,.96),rgba(5,7,16,.99) 72%)}
-.ui-panel h1{font-size:clamp(36px,8vw,62px);letter-spacing:7px;color:#ff88bb;text-shadow:0 0 24px rgba(255,68,136,.85)}
-.ui-panel h2{font-size:27px;color:#ffb8d0}
-.subtitle{font-size:13px;line-height:1.75;color:#a9bdd8;max-width:580px}
-.homeBtn{min-width:210px;padding:12px 26px;font-size:18px;border-radius:10px;border:1px solid rgba(255,136,187,.7);background:linear-gradient(135deg,#ff4f91,#8f49ff);box-shadow:0 0 22px rgba(255,79,145,.28)}
-.homeBtn:active{transform:scale(.96)}
-.homeBtn.secondary{background:rgba(80,140,220,.13);border-color:rgba(120,190,255,.45);box-shadow:none;color:#bfe3ff}
-.level-item{min-width:260px;padding:11px 18px;font-size:17px;border-radius:10px;border:1px solid rgba(120,210,255,.4);background:rgba(32,62,104,.65);color:#d8f2ff}
-.level-item.locked{opacity:.42;border-color:#556;background:#222}
-.level-item small{display:block;font-size:12px;color:#9eb6d6;margin-top:3px}
-.reward-text{max-width:500px;padding:13px 18px;border-radius:12px;background:rgba(80,180,255,.1);border:1px solid rgba(120,220,255,.25);color:#9df3ff;font-size:16px;line-height:1.8;white-space:pre-line}
-.top-btn{position:absolute;top:max(10px,env(safe-area-inset-top));z-index:12;padding:8px 12px;border-radius:8px;border:1px solid rgba(120,190,255,.45);background:rgba(12,22,42,.86);font-size:14px;display:none}
-#backInGame{left:max(10px,env(safe-area-inset-left));border-color:rgba(255,120,150,.55);color:#ffc2d2}
-#pauseBtn{left:50%;transform:translateX(-50%);border-color:rgba(255,210,100,.6);color:#ffe6a6}
-#fullBtn{right:max(10px,env(safe-area-inset-right));color:#c6e6ff}
-body.playing .top-btn{display:block}
-.ctrl{display:none;position:absolute;inset:0;z-index:11;pointer-events:none}
-body.playing .ctrl{display:block}
-.left-pad{position:absolute;left:max(14px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));display:flex;gap:clamp(9px,2.5vw,14px);pointer-events:none}
-.right-pad{--ab:clamp(58px,13.5vw,74px);position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));width:calc(var(--ab)*2 + 8px);height:calc(var(--ab)*2 + 22px);pointer-events:none}
-.ctrl-btn{position:relative;width:clamp(50px,13.5vw,66px);height:clamp(50px,13.5vw,66px);border-radius:50%;border:1px solid rgba(120,210,255,.5);background:rgba(24,50,86,.68);color:#bceaff;font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 14px rgba(80,200,255,.12),0 4px 14px rgba(0,0,0,.28);touch-action:none;pointer-events:auto;transition:transform .06s,background .06s}
-.ctrl-btn.active{background:rgba(70,210,255,.48);border-color:#e0f8ff;color:#fff;transform:scale(.92);box-shadow:0 0 20px rgba(70,220,255,.65)}
-#jumpBtn{position:absolute;left:0;bottom:0;width:calc(var(--ab)*.88);height:calc(var(--ab)*.88)}
-#attackBtn{position:absolute;right:0;bottom:0;width:var(--ab);height:var(--ab);border-color:rgba(255,120,175,.7);color:#ffc3da;font-size:21px}
-#attackBtn.active{background:rgba(255,80,145,.55);box-shadow:0 0 22px rgba(255,80,145,.7)}
-#skillBtn{position:absolute;right:calc(var(--ab)*.09);bottom:calc(var(--ab) + 14px);width:calc(var(--ab)*.82);height:calc(var(--ab)*.82);flex-direction:column;border-color:rgba(90,245,255,.8);background:rgba(20,80,105,.72);color:#8ffaff;overflow:hidden;box-shadow:0 0 18px rgba(70,240,255,.22)}
-#skillBtn .skill-icon{font-size:19px;line-height:18px}
-#skillBtn .skill-label{font-size:11px;line-height:14px}
-#skillCdMask{position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(3,10,22,.72);pointer-events:none}
-#skillCd{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:15px;color:#fff;text-shadow:0 0 6px #000;pointer-events:none}
-#toast{position:absolute;left:50%;top:102px;transform:translateX(-50%);z-index:30;padding:8px 14px;border-radius:18px;background:rgba(10,20,36,.92);border:1px solid rgba(120,200,255,.35);font-size:12px;opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap}
-#toast.show{opacity:1}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:#0f0f17;overflow:hidden;height:100%}
+#gameCanvas{
+  display:block;
+  width:100vw;height:100vh;
+  touch-action:none;
+  image-rendering:pixelated;
+}
 </style>
 </head>
 <body>
-<div id="wrap">
-  <canvas id="gameCanvas"></canvas>
-
-  <div id="homeUI" class="ui-panel" style="display:flex">
-    <h1>霓虹断序</h1>
-    <p class="subtitle">2077 · AI 机器人觉醒，准备接管地球。<br>穿越霓虹断层，清理各区域守卫，开启终点传送门。</p>
-    <button class="homeBtn" id="startBtn">继续闯关</button>
-    <button class="homeBtn secondary" id="levelBtn">选择关卡</button>
-    <button class="homeBtn secondary" id="homeFullBtn" style="min-width:180px;padding:10px 22px;font-size:15px">⛶ 全屏</button>
-    <p class="subtitle" style="font-size:12px">手机：左下移动；右侧【跳】【攻】，解锁后正上方出现【脉冲】<br>电脑：A D 移动、W/空格跳跃、J 普攻、E 释放 EMP</p>
-  </div>
-
-  <div id="levelPanel" class="ui-panel">
-    <h2>选择关卡</h2>
-    <div id="levelList" style="display:flex;flex-direction:column;gap:9px"></div>
-<button class="homeBtn secondary" id="resetSaveBtn" style="min-width:180px;font-size:14px;padding:9px 18px">重置本地存档</button>
-    <button class="homeBtn" id="backLevel">返回主页</button>
-  </div>
-
-  <div id="pausePanel" class="ui-panel">
-    <h2>⏸ 游戏暂停</h2>
-    <button class="homeBtn" id="resumeBtn">继续游戏</button>
-    <button class="homeBtn secondary" id="pauseRestart">重新挑战</button>
-    <button class="homeBtn secondary" id="pauseHome">返回主页</button>
-  </div>
-
-  <div id="rewardPanel" class="ui-panel">
-    <h2 id="rewardTitle">🎉 关卡胜利！</h2>
-    <div class="reward-text" id="rewardInfo"></div>
-    <button class="homeBtn" id="rewardNext">进入下一关</button>
-    <button class="homeBtn secondary" id="rewardHome">返回主页</button>
-  </div>
-
-  <div id="losePanel" class="ui-panel">
-    <h2>💀 任务失败</h2>
-    <p class="subtitle" id="loseReason">信号中断。观察敌人攻击前摇，闪避后再反击。</p>
-    <button class="homeBtn" id="loseRestart">重新挑战本关</button>
-    <button class="homeBtn secondary" id="checkpointBtn" style="display:none">从检查点复活</button>
-<button class="homeBtn secondary" id="loseHome">返回主页</button>
-  </div>
-
-  <button id="backInGame" class="top-btn">← 返回主页</button>
-  <button id="pauseBtn" class="top-btn">⏸ 暂停</button>
-  <button id="fullBtn" class="top-btn">全屏</button>
-  <div id="toast"></div>
-
-  <div class="ctrl">
-    <div class="left-pad">
-      <div class="ctrl-btn" data-key="left">←</div>
-      <div class="ctrl-btn" data-key="right">→</div>
-    </div>
-    <div class="right-pad">
-      <div class="ctrl-btn" id="jumpBtn" data-key="jump">跳</div>
-      <div class="ctrl-btn" id="attackBtn" data-key="attack">攻</div>
-      <div class="ctrl-btn" id="skillBtn" data-key="skill" style="display:none">
-        <span class="skill-icon">⚡</span><span class="skill-label">脉冲</span>
-        <div id="skillCdMask"></div><div id="skillCd"></div>
-      </div>
-    </div>
-  </div>
-</div>
-
+<canvas id="gameCanvas"></canvas>
 <script>
-const canvas=document.getElementById("gameCanvas");
-const ctx=canvas.getContext("2d");
-const homeUI=document.getElementById("homeUI"),levelPanel=document.getElementById("levelPanel"),pausePanel=document.getElementById("pausePanel"),rewardPanel=document.getElementById("rewardPanel"),losePanel=document.getElementById("losePanel"),toast=document.getElementById("toast");
-const skillBtn=document.getElementById("skillBtn"),skillCd=document.getElementById("skillCd"),skillCdMask=document.getElementById("skillCdMask");
-const SAVE_KEY="neonBreakSave",FIXED_DT=1/60;
-let viewW=window.innerWidth,viewH=window.innerHeight,levelWidth=2600;
-
-function resize(){
-  const dpr=Math.min(window.devicePixelRatio||1,2);
-  viewW=window.innerWidth;viewH=window.innerHeight;
-  canvas.width=Math.round(viewW*dpr);canvas.height=Math.round(viewH*dpr);
-  ctx.setTransform(dpr,0,0,dpr,0,0);
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+function resizeCanvas(){
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
 }
-resize();
-window.addEventListener("resize",resize);
-window.addEventListener("orientationchange",()=>setTimeout(resize,120));
-function showToast(text){toast.textContent=text;toast.classList.add("show");clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>toast.classList.remove("show"),1700);}
+resizeCanvas();
+window.addEventListener("resize",resizeCanvas);
 
-const GameState={HOME:"home",LEVEL:"level",PLAYING:"playing",PAUSED:"paused",REWARD:"reward",LOSE:"lose"};
-let gameState=GameState.HOME,currentLevelIndex=0,checkpointActive=false;
+// 游戏全局
+const game = {
+  state:"home", // home,level,win,pause
+  levelIndex:0,
+  skillEmpUnlocked:false,
+  empCd:0,
+  empMaxCd:5,
+  empStunDur:1.8
+};
+const keys = {left:false,right:false,jump:false,attack:false,emp:false};
+const pointers = new Map(); // 按 pointerId 记录触摸
 
-const LEVELS=[
+// 玩家
+const player = {
+  x:100,y:400,w:30,h:50,
+  vx:0,vy:0,
+  spd:4,jumpPower:-14,gravity:0.6,
+  onGround:false,hp:100,maxHp:100,
+  facing:1
+};
+
+// 关卡数据
+const levels = [
   {
-id:"lv1",name:"关卡一 · 苏醒街区",width:2600,killY:600,
-    playerSpawn:{x:80,groundY:420},checkpoint:{x:1360,groundY:420},portal:{x:2505,groundY:420},
+    mapW:2600,
+    groundY:canvas.height - 120,
     platforms:[
-      {x:0,y:420,w:620,h:120},{x:700,y:420,w:560,h:120},{x:1330,y:420,w:620,h:120},{x:2030,y:420,w:570,h:120},
-      {x:180,y:335,w:150,h:14},{x:390,y:265,w:150,h:14},{x:760,y:335,w:150,h:14},{x:980,y:260,w:150,h:14},
-      {x:1400,y:335,w:150,h:14},{x:1630,y:270,w:150,h:14},{x:2080,y:340,w:150,h:14},{x:2300,y:275,w:150,h:14}
+      {x:300,y:320,w:180,h:16},
+      {x:600,y:420,w:200,h:16},
+      {x:950,y:340,w:160,h:16},
+      {x:1300,y:380,w:220,h:16},
+      {x:1700,y:300,w:180,h:16},
+      {x:2100,y:360,w:240,h:16}
     ],
     enemies:[
-      {type:"normal",x:340,groundY:420},{type:"normal",x:450,groundY:265},{type:"normal",x:810,groundY:420},
-      {type:"normal",x:825,groundY:335},{type:"normal",x:1470,groundY:335},{type:"normal",x:2180,groundY:420}
+      {x:350,y:270,w:28,h:46,hp:30,type:"melee",platLeft:300,platRight:480},
+      {x:650,y:370,w:28,h:46,hp:30,type:"melee",platLeft:600,platRight:800},
+      {x:1350,y:330,w:28,h:46,hp:30,type:"melee",platLeft:1300,platRight:1520}
     ],
-    hpMul:1,atkMul:1,reward:{maxHpBonus:10,atkBonus:4,skill:"emp"}
+    portalX:2350,portalY:300
   },
   {
-    id:"lv2",name:"关卡二 · 裂隙高架",width:3400,killY:600,
-    playerSpawn:{x:80,groundY:420},checkpoint:{x:1580,groundY:420},portal:{x:3305,groundY:420},
+    mapW:3400,
+    groundY:canvas.height - 120,
     platforms:[
-      {x:0,y:420,w:680,h:120},{x:770,y:420,w:680,h:120},{x:1550,y:420,w:670,h:120},{x:2310,y:420,w:590,h:120},{x:2980,y:420,w:420,h:120},
-{x:190,y:335,w:150,h:14},{x:410,y:255,w:140,h:14},{x:840,y:340,w:150,h:14},{x:1070,y:265,w:160,h:14},
-      {x:1610,y:330,w:150,h:14},{x:1850,y:245,w:160,h:14},{x:2360,y:335,w:150,h:14},{x:2600,y:255,w:160,h:14},{x:3030,y:335,w:140,h:14}
+      {x:300,y:320,w:180,h:16},
+      {x:700,y:400,w:200,h:16},
+      {x:1100,y:330,w:170,h:16},
+      {x:1500,y:410,w:210,h:16},
+      {x:1900,y:320,w:190,h:16},
+      {x:2300,y:380,w:220,h:16},
+      {x:2750,y:310,w:200,h:16}
     ],
     enemies:[
-      {type:"normal",x:350,groundY:420},{type:"normal",x:470,groundY:255},{type:"dashEnemy",x:900,groundY:420},
-      {type:"normal",x:1140,groundY:265},{type:"dashEnemy",x:1260,groundY:420},{type:"normal",x:1670,groundY:330},
-      {type:"dashEnemy",x:1910,groundY:245},{type:"normal",x:2670,groundY:255},{type:"dashEnemy",x:2780,groundY:420}
+      {x:340,y:270,w:28,h:46,hp:30,type:"melee",platLeft:300,platRight:480},
+      {x:750,y:350,w:28,h:46,hp:30,type:"melee",platLeft:700,platRight:900},
+      {x:1140,y:280,w:28,h:46,hp:30,type:"rush",platLeft:1100,platRight:1270},
+      {x:1940,y:270,w:28,h:46,hp:30,type:"melee",platLeft:1900,platRight:2090},
+      {x:2340,y:330,w:28,h:46,hp:30,type:"ranged",platLeft:2300,platRight:2520}
     ],
-    hpMul:1.12,atkMul:1.08,reward:{maxHpBonus:12,atkBonus:4,skill:null}
-  },
-  {
-    id:"lv3",name:"关卡三 · 数据深渊",width:4200,killY:610,
-    playerSpawn:{x:80,groundY:420},checkpoint:{x:2140,groundY:420},portal:{x:4105,groundY:420},
-    platforms:[
-      {x:0,y:420,w:660,h:120},{x:760,y:420,w:720,h:120},{x:1580,y:420,w:650,h:120},{x:2330,y:420,w:760,h:120},{x:3190,y:420,w:440,h:120},{x:3710,y:420,w:490,h:120},
-{x:180,y:330,w:140,h:14},{x:410,y:240,w:140,h:14},{x:830,y:340,w:150,h:14},{x:1080,y:250,w:170,h:14},
-      {x:1630,y:330,w:150,h:14},{x:1870,y:240,w:150,h:14},{x:2390,y:340,w:150,h:14},{x:2650,y:255,w:160,h:14},
-      {x:2850,y:335,w:140,h:14},{x:3240,y:330,w:150,h:14},{x:3490,y:245,w:140,h:14},{x:3760,y:340,w:140,h:14}
-    ],
-    enemies:[
-      {type:"normal",x:350,groundY:420},{type:"rangedEnemy",x:460,groundY:240},{type:"dashEnemy",x:880,groundY:420},
-      {type:"normal",x:1150,groundY:250},{type:"rangedEnemy",x:1340,groundY:420},{type:"dashEnemy",x:1710,groundY:420},
-      {type:"normal",x:1930,groundY:240},{type:"dashEnemy",x:2470,groundY:420},{type:"rangedEnemy",x:2720,groundY:255},
-      {type:"normal",x:2920,groundY:335},{type:"dashEnemy",x:3360,groundY:420},{type:"rangedEnemy",x:3540,groundY:245},
-      {type:"dashEnemy",x:3880,groundY:420}
-    ],
-    hpMul:1.25,atkMul:1.15,reward:{maxHpBonus:15,atkBonus:5,skill:null}
-  },
-  {
-    id:"lv4",name:"关卡四 · 主脑核心",width:4800,killY:610,
-playerSpawn:{x:80,groundY:420},checkpoint:{x:2450,groundY:420},portal:{x:4705,groundY:420},
-    platforms:[
-      {x:0,y:420,w:650,h:120},{x:750,y:420,w:700,h:120},{x:1550,y:420,w:720,h:120},{x:2370,y:420,w:680,h:120},
-      {x:3150,y:420,w:680,h:120},{x:3930,y:420,w:870,h:120},
-      {x:170,y:335,w:140,h:14},{x:390,y:245,w:150,h:14},{x:820,y:335,w:150,h:14},{x:1060,y:240,w:160,h:14},
-      {x:1610,y:340,w:150,h:14},{x:1870,y:250,w:160,h:14},{x:2440,y:335,w:150,h:14},{x:2690,y:240,w:150,h:14},
-      {x:3210,y:340,w:150,h:14},{x:3470,y:250,w:160,h:14},{x:4000,y:335,w:150,h:14},{x:4280,y:240,w:160,h:14}
-    ],
-    enemies:[
-      {type:"normal",x:340,groundY:420},{type:"dashEnemy",x:520,groundY:420},{type:"rangedEnemy",x:450,groundY:245},
-      {type:"dashEnemy",x:900,groundY:420},{type:"rangedEnemy",x:1130,groundY:240},{type:"normal",x:1340,groundY:420},
-      {type:"dashEnemy",x:1690,groundY:420},{type:"normal",x:1940,groundY:250},{type:"rangedEnemy",x:2140,groundY:420},
-      {type:"dashEnemy",x:2500,groundY:420},{type:"rangedEnemy",x:2750,groundY:240},{type:"normal",x:2970,groundY:420},
-{type:"dashEnemy",x:3330,groundY:420},{type:"rangedEnemy",x:3540,groundY:250},{type:"dashEnemy",x:3750,groundY:420},
-      {type:"rangedEnemy",x:4350,groundY:240},{type:"dashEnemy",x:4480,groundY:420}
-    ],
-    hpMul:1.4,atkMul:1.22,reward:{maxHpBonus:20,atkBonus:6,skill:null}
+    portalX:3000,portalY:250
   }
 ];
+let currentLevel = null;
+let enemies = [];
+let camera = {x:0,y:0};
 
-const defaultSave={maxHpBonus:0,atkBonus:0,unlockedLevel:0,hasEmp:false,completedLevels:[]};
-function loadSave(){
-  try{
-    const raw=JSON.parse(localStorage.getItem(SAVE_KEY)||"null");
-    if(!raw||typeof raw!=="object")return {...defaultSave,completedLevels:[]};
-    const completed=Array.isArray(raw.completedLevels)?raw.completedLevels.filter(id=>LEVELS.some(l=>l.id===id)):[];
-    return {
-      maxHpBonus:Math.max(0,Number(raw.maxHpBonus)||0),atkBonus:Math.max(0,Number(raw.atkBonus)||0),
-      unlockedLevel:Math.max(0,Math.min(LEVELS.length-1,Math.floor(Number(raw.unlockedLevel)||0))),
-      hasEmp:raw.hasEmp===true||completed.includes("lv1"),completedLevels:completed
-    };
-  }catch(_){return {...defaultSave,completedLevels:[]};}
-}
-let playerSave=loadSave();
-function saveWrite(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(playerSave));}catch(_){} }
-
-const BALANCE={
-  playerBaseMaxHp:100,playerBaseAtk:26,playerSpeed:4.5,jumpPower:-12.6,gravity:.52,playerInvincibleTime:.9,
-  attackDuration:.24,attackCooldown:.28,attackDamageRange:80,
-  empCooldown:5,empRadius:185,empDamageMul:1.25,empStunTime:1.8,
-  enemyHp:52,enemyAtk:10,enemySpeed:1.65,enemyDetectRange:185,
-  dashEnemyHp:68,dashEnemyAtk:14,dashEnemySpeed:1.8,rangedEnemyHp:46,rangedEnemyAtk:11,rangedEnemySpeed:1.25
+// 虚拟按钮（屏幕布局）
+const buttons = {
+  left:{cx:90,cy:canvas.height - 110,r:42},
+  right:{cx:200,cy:canvas.height - 110,r:42},
+  jump:{cx:canvas.width - 130,cy:canvas.height - 220,r:42},
+  attack:{cx:canvas.width - 220,cy:canvas.height - 110,r:42},
+  emp:{cx:canvas.width - 130,cy:canvas.height - 110,r:42}
 };
 
-// ==================== 输入 ====================
-const keys={left:false,right:false,jump:false,attack:false};
-let jumpPressed=false,attackPressed=false,empPressed=false;
-const keyPointers={left:new Set(),right:new Set(),jump:new Set(),attack:new Set(),skill:new Set()},pointerMap={};
-function clearInput(){
-  for(const k in keys)keys[k]=false;for(const k in keyPointers)keyPointers[k].clear();for(const id in pointerMap)delete pointerMap[id];
-  jumpPressed=false;attackPressed=false;empPressed=false;
-document.querySelectorAll(".ctrl-btn.active").forEach(b=>b.classList.remove("active"));
+// 坐标转换：屏幕点 → 画布相对坐标
+function screenToCanvas(sx,sy){
+  const rect = canvas.getBoundingClientRect();
+  return {
+    x: (sx - rect.left) * (canvas.width / rect.width),
+    y: (sy - rect.top) * (canvas.height / rect.height)
+  };
 }
-function syncButton(btn,key){const pressed=key==="skill"?keyPointers.skill.size>0:keys[key];btn.classList.toggle("active",pressed);}
-document.querySelectorAll(".ctrl-btn").forEach(btn=>{
-  const key=btn.dataset.key;
-  btn.addEventListener("pointerdown",e=>{
-    if(gameState!==GameState.PLAYING)return;e.preventDefault();
-    try{btn.setPointerCapture(e.pointerId);}catch(_){}
-    pointerMap[e.pointerId]={btn,key};keyPointers[key].add(e.pointerId);
-    if(key==="jump")jumpPressed=true;if(key==="attack")attackPressed=true;if(key==="skill")empPressed=true;
-    syncButton(btn,key);
-  });
-  const release=e=>{const info=pointerMap[e.pointerId];if(!info)return;keyPointers[info.key].delete(e.pointerId);delete pointerMap[e.pointerId];syncButton(info.btn,info.key);};
-  btn.addEventListener("pointerup",release);btn.addEventListener("pointercancel",release);btn.addEventListener("lostpointercapture",release);btn.addEventListener("contextmenu",e=>e.preventDefault());
+function pointInCircle(px,py,btn){
+  const dx = px - btn.cx;
+  const dy = py - btn.cy;
+  return dx*dx + dy*dy <= (btn.r+12)*(btn.r+1); // 放大判定区
+}
+
+// 指针触摸事件
+canvas.addEventListener("pointerdown",e=>{
+  e.preventDefault();
+  const p = screenToCanvas(e.clientX,e.clientY);
+  pointers.set(e.pointerId,{x:p.x,y:p.y});
+  if(game.state !== "level") return;
+  if(pointInCircle(p.x,p.y,buttons.left)) keys.left = true;
+  if(pointInCircle(p.x,p.y,buttons.right)) keys.right = true;
+  if(pointInCircle(p.x,p.y,buttons.jump)) keys.jump = true;
+  if(pointInCircle(p.x,p.y,buttons.attack)) keys.attack = true;
+  if(game.skillEmpUnlocked && pointInCircle(p.x,p.y,buttons.emp)) keys.emp = true;
 });
+canvas.addEventListener("pointermove",e=>{
+  const p = screenToCanvas(e.clientX,e.clientY);
+  pointers.set(e.pointerId,{x:p.x,y:p.y});
+});
+function releasePointer(id){
+  const data = pointers.get(id);
+  if(!data) return;
+  const {x,y} = data;
+  if(pointInCircle(x,y,buttons.left)) keys.left = false;
+  if(pointInCircle(x,y,buttons.right)) keys.right = false;
+  if(pointInCircle(x,y,buttons.jump)) keys.jump = false;
+  if(pointInCircle(x,y,buttons.attack)) keys.attack = false;
+  if(pointInCircle(x,y,buttons.emp)) keys.emp = false;
+  pointers.delete(id);
+}
+canvas.addEventListener("pointerup",e=>releasePointer(e.pointerId));
+canvas.addEventListener("pointercancel",e=>releasePointer(e.pointerId));
+
+// 键盘
 window.addEventListener("keydown",e=>{
-  if(["ArrowLeft","ArrowRight","ArrowUp","Space"].includes(e.code))e.preventDefault();
-  if(e.code==="KeyA"||e.code==="ArrowLeft")keys.left=true;
-  if(e.code==="KeyD"||e.code==="ArrowRight")keys.right=true;
-  if(e.code==="KeyW"||e.code==="ArrowUp"||e.code==="Space"){if(!keys.jump&&!e.repeat)jumpPressed=true;keys.jump=true;}
-  if(e.code==="KeyJ"||e.code==="KeyK"){if(!keys.attack)attackPressed=true;keys.attack=true;}
-  if(e.code==="KeyE"&&!e.repeat)empPressed=true;
-  if(e.code==="KeyP"&&!e.repeat)togglePause();
+  if(game.state !== "level") return;
+  if(e.key === "ArrowLeft") keys.left = true;
+  if(e.key === "ArrowRight") keys.right = true;
+  if(e.key === " ") keys.jump = true;
+  if(e.key === "z") keys.attack = true;
+  if(e.key === "e") keys.emp = true;
 });
 window.addEventListener("keyup",e=>{
-  if(e.code==="KeyA"||e.code==="ArrowLeft")keys.left=false;
-  if(e.code==="KeyD"||e.code==="ArrowRight")keys.right=false;
-  if(e.code==="KeyW"||e.code==="ArrowUp"||e.code==="Space")keys.jump=false;
-  if(e.code==="KeyJ"||e.code==="KeyK")keys.attack=false;
+  if(e.key === "ArrowLeft") keys.left = false;
+  if(e.key === "ArrowRight") keys.right = false;
+  if(e.key === " ") keys.jump = false;
+  if(e.key === "z") keys.attack = false;
+  if(e.key === "e") keys.emp = false;
 });
-window.addEventListener("blur",clearInput);
-document.addEventListener("visibilitychange",()=>{if(document.hidden)clearInput();});
 
-// ==================== UI ====================
-function hideAllPanels(){[homeUI,levelPanel,pausePanel,rewardPanel,losePanel].forEach(p=>p.style.display="none");}
-function setState(next){
-  gameState=next;hideAllPanels();document.body.classList.toggle("playing",next===GameState.PLAYING);
-  if(next===GameState.HOME)homeUI.style.display="flex";
-  else if(next===GameState.LEVEL)levelPanel.style.display="flex";
-  else if(next===GameState.PAUSED)pausePanel.style.display="flex";
-  else if(next===GameState.REWARD)rewardPanel.style.display="flex";
-  else if(next===GameState.LOSE)losePanel.style.display="flex";
-  if(next!==GameState.PLAYING)clearInput();
-}
-function togglePause(){if(gameState===GameState.PLAYING)setState(GameState.PAUSED);else if(gameState===GameState.PAUSED)setState(GameState.PLAYING);}
-function updateSkillButton(){skillBtn.style.display=playerSave.hasEmp?"flex":"none";updateSkillHud();}
-function updateSkillHud(){
-  if(!player||!playerSave.hasEmp){skillCd.textContent="";skillCdMask.style.height="0%";return;}
-  const ratio=Math.max(0,Math.min(1,player.empCd/BALANCE.empCooldown));
-skillCdMask.style.height=(ratio*100).toFixed(1)+"%";skillCd.textContent=player.empCd>.05?player.empCd.toFixed(1):"";
-}
-function renderLevelList(){
-  const box=document.getElementById("levelList");box.innerHTML="";
-  LEVELS.forEach((lv,idx)=>{
-    const b=document.createElement("button"),locked=idx>playerSave.unlockedLevel,cleared=playerSave.completedLevels.includes(lv.id);
-    b.className="level-item"+(locked?" locked":"");
-    let tip=locked?"🔒 通关上一关解锁":(cleared?"已通关 · 点击重玩":"未通关 · 点击挑战");
-    if(idx===0)tip+=" ｜ 首通奖励：EMP脉冲";
-    b.innerHTML=lv.name+"<small>"+tip+"</small>";
-    b.addEventListener("click",()=>{if(locked){showToast("先通关上一关再解锁");return;}startLevel(idx);});box.appendChild(b);
-  });
+// 加载关卡
+function loadLevel(idx){
+  const lv = levels[idx];
+  currentLevel = lv;
+  player.x = 100; player.y = 300;
+  player.vx = 0; player.vy = 0;
+  player.hp = player.maxHp;
+  enemies = lv.enemies.map(e=>({
+    ...e,
+    startX:e.x,
+    vx:0,vy:0,
+    onGround:false,
+    stun:0,
+    alive:true
+  }));
+  camera.x = 0;
+  if(idx === 0) game.skillEmpUnlocked = false;
+  else game.skillEmpUnlocked = true;
+  game.empCd = 0;
+  game.state = "level";
 }
 
-// ==================== 摄像机 ====================
-const camera={
-  x:0,y:0,shakeX:0,shakeY:0,shakeTime:0,
-  desired(ent){
-    const maxX=Math.max(0,levelWidth-viewW),reserve=Math.min(195,viewH*.38);
-    return {x:Math.max(0,Math.min(maxX,ent.x+ent.w/2-viewW*.38)),y:Math.max(-160,Math.min(210,ent.y+ent.h-(viewH-reserve)))};
-},
-  snapTo(ent){const d=this.desired(ent);this.x=d.x;this.y=d.y;this.shakeTime=0;this.shakeX=0;this.shakeY=0;},
-  update(ent,dt){
-    const d=this.desired(ent),k=1-Math.pow(.0015,dt);this.x+=(d.x-this.x)*k;this.y+=(d.y-this.y)*k;
-    this.x=Math.max(0,Math.min(Math.max(0,levelWidth-viewW),this.x));
-    if(this.shakeTime>0){this.shakeTime=Math.max(0,this.shakeTime-dt);const a=this.shakeTime*38;this.shakeX=(Math.random()-.5)*a;this.shakeY=(Math.random()-.5)*a;}
-    else{this.shakeX=0;this.shakeY=0;}
-  },
-  getOffset(){return {x:this.x+this.shakeX,y:this.y+this.shakeY};}
-};
-function screenShake(sec){camera.shakeTime=Math.max(camera.shakeTime,sec);}
-
-// ==================== 实体与严格平台碰撞 ====================
-const ENEMY={PATROL:"patrol",CHASE:"chase",WINDUP:"windup",CHARGE:"charge",RECOVER:"recover"};
-let player=null,enemies=[],platforms=[],projectiles=[],particles=[],effects=[],damageTexts=[],empWaves=[],portal=null;
-function findSupportPlatform(x,groundY,w){return platforms.find(p=>Math.abs(p.y-groundY)<1&&x>=p.x+2&&x+w<=p.x+p.w-2)||null;}
-function resetPlayer(){
-  const lv=LEVELS[currentLevelIndex],maxHp=BALANCE.playerBaseMaxHp+playerSave.maxHpBonus;
-  player={x:lv.playerSpawn.x,y:lv.playerSpawn.groundY-52,w:28,h:52,vx:0,vy:0,speed:BALANCE.playerSpeed,jumpPower:BALANCE.jumpPower,gravity:BALANCE.gravity,hp:maxHp,maxHp,atk:BALANCE.playerBaseAtk+playerSave.atkBonus,onGround:true,_wasOnGround:true,facing:1,walkAnim:0,coyote:.1,attacking:false,atkTime:0,atkCooldown:0,hitSet:new Set(),kbX:0,kbY:0,invuln:0,empCd:0,castTimer:0,empCasts:0};
-  const p=platforms.find(pl=>Math.abs(pl.y-lv.playerSpawn.groundY)<1&&player.x+player.w>pl.x&&player.x<pl.x+pl.w);if(p)player.y=p.y-player.h;
+// 碰撞 AABB
+function rectOverlap(a,b){
+  return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 }
-function makeEnemy(cfg,hpMul,atkMul){
-  const h=48,w=28,support=findSupportPlatform(cfg.x,cfg.groundY,w);if(!support)return null;
-  const type=cfg.type,baseHp=type==="dashEnemy"?BALANCE.dashEnemyHp:type==="rangedEnemy"?BALANCE.rangedEnemyHp:BALANCE.enemyHp;
-  const atk=Math.round((type==="dashEnemy"?BALANCE.dashEnemyAtk:type==="rangedEnemy"?BALANCE.rangedEnemyAtk:BALANCE.enemyAtk)*atkMul);
-const sx=Math.max(support.x+6,Math.min(support.x+support.w-w-6,cfg.x)),minX=Math.max(support.x+4,sx-82),maxX=Math.min(support.x+support.w-w-4,sx+82);
-  return {type,x:sx,y:support.y-h,w,h,vx:0,vy:0,hp:Math.round(baseHp*hpMul),maxHp:Math.round(baseHp*hpMul),atk,speed:type==="dashEnemy"?BALANCE.dashEnemySpeed:type==="rangedEnemy"?BALANCE.rangedEnemySpeed:BALANCE.enemySpeed,onGround:true,_wasOnGround:true,homePlatformY:support.y,minX:Math.min(minX,maxX),maxX:Math.max(minX,maxX),facing:1,walkAnim:0,moving:false,state:ENEMY.PATROL,stateTimer:0,attackCd:.4,fireCd:1+Math.random(),patrolDir:1,kbX:0,kbY:0,hitFlash:0,chargeDir:1,chargeHit:false,stun:0,dead:false};
-}
-function startLevel(index){
-  currentLevelIndex=Math.max(0,Math.min(LEVELS.length-1,index));const lv=LEVELS[currentLevelIndex];
-  levelWidth=lv.width;platforms=JSON.parse(JSON.stringify(lv.platforms));
-  enemies=lv.enemies.map(cfg=>makeEnemy(cfg,lv.hpMul,lv.atkMul)).filter(Boolean);
-  portal={x:lv.portal.x,y:lv.portal.groundY-96,w:46,h:96,groundY:lv.portal.groundY,active:false};
-resetPlayer();projectiles=[];particles=[];effects=[];damageTexts=[];empWaves=[];checkpointActive=false;
-  document.getElementById("checkpointBtn").style.display="none";camera.snapTo(player);updateSkillButton();setState(GameState.PLAYING);
-  showToast(lv.name+" · 清怪后开启终点传送门");
-}
-function physicsMove(ent,dt,isEnemy=false){
-  const f=dt*60,prevBottom=ent.y+ent.h,totalVX=ent.vx+(ent.kbX||0),totalVY=ent.vy+(ent.kbY||0);
-  const minBound=isEnemy?Math.max(0,ent.minX):0,maxBound=isEnemy?Math.min(levelWidth-ent.w,ent.maxX):levelWidth-ent.w;
-  ent.x=Math.max(minBound,Math.min(maxBound,ent.x+totalVX*f));if(isEnemy&&(ent.x===minBound||ent.x===maxBound))ent.kbX=0;
-  const nextY=ent.y+totalVY*f,nextBottom=nextY+ent.h;ent.y=nextY;ent.onGround=false;
-  let best=null;
-  if(totalVY>=0){
-    for(const p of platforms){
-      const overlapX=ent.x+ent.w>p.x+3&&ent.x<p.x+p.w-3,tolerance=ent._wasOnGround?8:4;
-      if(overlapX&&prevBottom<=p.y+tolerance&&nextBottom>=p.y){if(!best||p.y<best.y)best=p;}
+function checkPlatformCollision(obj){
+  obj.onGround = false;
+  // 地面
+  const ground = {x:0,y:currentLevel.groundY,w:currentLevel.mapW,h:canvas.height-currentLevel.groundY};
+  if(rectOverlap(obj,ground)){
+    if(obj.vy > 0){
+      obj.y = currentLevel.groundY - obj.h;
+      obj.vy = 0;
+      obj.onGround = true;
     }
   }
-if(best){ent.y=best.y-ent.h;ent.vy=0;ent.kbY=0;ent.onGround=true;}
-  ent._wasOnGround=ent.onGround;
-}
-function rectOverlap(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;}
-
-// ==================== 特效 ====================
-function spawnParticles(x,y,color,count,speed){
-  for(let i=0;i<count;i++){const a=Math.random()*Math.PI*2,v=(.3+Math.random())*(speed||180);particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,life:.32+Math.random()*.28,maxLife:.6,color,size:2+Math.random()*3});}
-}
-function spawnDamageText(x,y,value,color){damageTexts.push({x,y,value:String(value),color:color||"#ffe477",life:.75,maxLife:.75});}
-function updateEffects(dt){
-  for(const p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=420*dt;p.life-=dt;}particles=particles.filter(p=>p.life>0);
-  for(const e of effects){e.life-=dt;e.x+=(e.vx||0)*dt;e.y+=(e.vy||0)*dt;}effects=effects.filter(e=>e.life>0);
-  for(const t of damageTexts){t.y-=36*dt;t.life-=dt;}damageTexts=damageTexts.filter(t=>t.life>0);
-  for(const w of empWaves)w.life-=dt;empWaves=empWaves.filter(w=>w.life>0);
-}
-
-// ==================== 伤害与 EMP ====================
-function damageEnemy(e,dmg,kx,ky){
-  if(e.dead)return false;
-  e.hp-=dmg;e.hitFlash=.13;e.kbX=kx;e.kbY=ky;spawnParticles(e.x+e.w/2,e.y+e.h*.45,"#7df4ff",12,210);spawnDamageText(e.x+e.w/2,e.y-8,dmg,"#ffe477");
-  if(e.hp<=0){e.hp=0;e.dead=true;spawnParticles(e.x+e.w/2,e.y+e.h/2,"#65e8ff",30,280);spawnParticles(e.x+e.w/2,e.y+e.h/2,"#ff5c96",22,240);screenShake(.2);}return true;
-}
-function castEmp(){
-  player.empCd=BALANCE.empCooldown;player.castTimer=.32;player.empCasts++;player.attacking=false;
-  const px=player.x+player.w/2,py=player.y+player.h*.45;empWaves.push({x:px,y:py,life:.6,maxLife:.6,radius:BALANCE.empRadius});
-  spawnParticles(px,py,"#65f6ff",28,260);screenShake(.22);
-  for(const e of enemies){
-    if(e.dead)continue;const nx=Math.max(e.x,Math.min(px,e.x+e.w)),ny=Math.max(e.y,Math.min(py,e.y+e.h));
-    if(Math.hypot(nx-px,ny-py)<=BALANCE.empRadius){const dir=e.x+e.w/2>=px?1:-1;e.stun=BALANCE.empStunTime;e.state=ENEMY.PATROL;e.stateTimer=0;damageEnemy(e,Math.round(player.atk*BALANCE.empDamageMul),dir*3,0);}
-}
-}
-function hurtPlayer(dmg,sourceX){
-  if(!player||player.invuln>0||gameState!==GameState.PLAYING)return false;
-  player.hp-=dmg;player.invuln=BALANCE.playerInvincibleTime;player.kbX=(player.x+player.w/2>=sourceX?1:-1)*6;player.kbY=-3.5;screenShake(.18);
-  spawnParticles(player.x+player.w/2,player.y+22,"#ff5f87",16,210);spawnDamageText(player.x+player.w/2,player.y-8,"-"+dmg,"#ff7090");
-  if(player.hp<=0){player.hp=0;triggerLose("生命值归零，信号中断。观察敌人攻击前摇，再寻找反击机会。");}return true;
-}
-function triggerLose(reason){
-  if(gameState!==GameState.PLAYING)return;
-  document.getElementById("loseReason").textContent=reason;document.getElementById("checkpointBtn").style.display=checkpointActive?"block":"none";setState(GameState.LOSE);
+  // 悬浮平台
+  for(const plat of currentLevel.platforms){
+    if(rectOverlap(obj,plat)){
+      if(obj.vy > 0 && obj.y + obj.h - obj.vy <= plat.y + 2){
+        obj.y = plat.y - obj.h;
+        obj.vy = 0;
+        obj.onGround = true;
+      }
+    }
+  }
+  // 地图左右边界
+  if(obj.x < 0) obj.x = 0;
+  if(obj.x + obj.w > currentLevel.mapW) obj.x = currentLevel.mapW - obj.w;
+  // 坠落深渊判定
+  if(obj.y > canvas.height + 120){
+    loadLevel(game.levelIndex);
+  }
 }
 
+// 更新玩家
 function updatePlayer(dt){
-  player.invuln=Math.max(0,player.invuln-dt);player.atkCooldown=Math.max(0,player.atkCooldown-dt);player.empCd=Math.max(0,player.empCd-dt);player.castTimer=Math.max(0,player.castTimer-dt);
-  player.kbX*=Math.pow(.8,dt*60);player.kbY*=Math.pow(.8,dt*60);
-if(empPressed){
-    if(!playerSave.hasEmp)showToast("通关第 1 关后解锁【EMP 脉冲】");
-    else if(player.empCd>.02)showToast("EMP 冷却中 "+player.empCd.toFixed(1)+"s");
-    else castEmp();
+  if(keys.left){player.vx = -player.spd;player.facing=-1;}
+  else if(keys.right){player.vx = player.spd;player.facing=1;}
+  else player.vx *= 0.8;
+
+  if(keys.jump && player.onGround){
+    player.vy = player.jumpPower;
+    keys.jump = false;
   }
-  empPressed=false;
-  if(player.onGround)player.coyote=.11;else player.coyote=Math.max(0,player.coyote-dt);
-  if(jumpPressed&&player.coyote>0){player.vy=player.jumpPower;player.onGround=false;player.coyote=0;spawnParticles(player.x+player.w/2,player.y+player.h,"#70e8ff",8,120);}
-  jumpPressed=false;
-  let move=0;if(keys.left)move-=1;if(keys.right)move+=1;player.vx=move*player.speed;
-  if(move!==0){player.facing=move>0?1:-1;player.walkAnim+=dt*13;}else player.walkAnim+=dt*1.6;
-  player.vy+=player.gravity*dt*60;physicsMove(player,dt,false);
-  if(attackPressed&&player.atkCooldown<=0){player.attacking=true;player.atkTime=BALANCE.attackDuration;player.atkCooldown=BALANCE.attackCooldown;player.hitSet.clear();spawnParticles(player.x+player.w/2+player.facing*25,player.y+22,"#7df8ff",10,180);}
-  attackPressed=false;
-  if(player.attacking){
-player.atkTime-=dt;const progress=Math.max(0,Math.min(1,1-player.atkTime/BALANCE.attackDuration));
-    const box={x:player.facing>0?player.x+player.w-4:player.x-BALANCE.attackDamageRange+4,y:player.y+4,w:BALANCE.attackDamageRange,h:44};
-    if(progress>.12&&progress<.86){for(const e of enemies){if(e.dead||player.hitSet.has(e)||!rectOverlap(box,e))continue;player.hitSet.add(e);damageEnemy(e,player.atk,player.facing*6,-2.6);screenShake(.12);}}
-    if(player.atkTime<=0)player.attacking=false;
+  player.vy += player.gravity;
+  player.x += player.vx;
+  player.y += player.vy;
+  checkPlatformCollision(player);
+
+  // EMP
+  if(game.skillEmpUnlocked && keys.emp && game.empCd <= 0){
+    game.empCd = game.empMaxCd;
+    const empRange = 130;
+    for(const en of enemies){
+      if(!en.alive) continue;
+      const dx = (en.x + en.w/2) - (player.x + player.w/2);
+      const dy = (en.y + en.h/2) - (player.y + player.h/2);
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      if(dist < empRange){
+        en.hp -= 25;
+        en.stun = game.empStunDur;
+      }
+    }
+    keys.emp = false;
   }
-  const lv=LEVELS[currentLevelIndex];
-  if(!checkpointActive&&player.x+player.w/2>=lv.checkpoint.x){checkpointActive=true;showToast("✔ 检查点已激活");}
-  if(player.y+player.h>lv.killY){triggerLose("你坠出了霓虹街区下边界，跌入数据深渊。");return;}
+  if(game.empCd > 0) game.empCd -= dt;
+
+  // 普攻简易判定
+  if(keys.attack){
+    const attackBox = {
+      x: player.facing === 1 ? player.x + player.w : player.x - 60,
+      y: player.y,
+      w:60, h:player.h
+    };
+    for(const en of enemies){
+      if(en.alive && rectOverlap(attackBox,en)) en.hp -= 12;
+    }
+    keys.attack = false;
+  }
+
+  // 相机跟随
+  const targetCamX = player.x - canvas.width / 2;
+  camera.x += (targetCamX - camera.x) * 0.08;
+  camera.x = Math.max(0, Math.min(camera.x, currentLevel.mapW - canvas.width));
 }
 
-// ==================== 敌人 AI ====================
-function updateEnemy(e,dt){
-  if(e.dead)return;
-  const px=player.x+player.w/2,ex=e.x+e.w/2,dx=px-ex,dy=Math.abs((player.y+player.h/2)-(e.y+e.h/2));
-  e.kbX*=Math.pow(.8,dt*60);e.kbY*=Math.pow(.8,dt*60);e.hitFlash=Math.max(0,e.hitFlash-dt);e.attackCd=Math.max(0,e.attackCd-dt);e.vy+=.5*dt*60;
-if(e.stun>0){e.stun=Math.max(0,e.stun-dt);e.vx=0;physicsMove(e,dt,true);e.moving=false;if(e.stun<=0){e.state=ENEMY.PATROL;e.attackCd=.4;}return;}
-  let move=0;const range=e.type==="dashEnemy"?210:e.type==="rangedEnemy"?480:BALANCE.enemyDetectRange;
-  if(e.type==="normal"){
-    if(e.state===ENEMY.PATROL){move=e.patrolDir*e.speed;e.facing=e.patrolDir;if(e.x<=e.minX+.5)e.patrolDir=1;else if(e.x>=e.maxX-.5)e.patrolDir=-1;if(Math.abs(dx)<range&&dy<85)e.state=ENEMY.CHASE;}
-    else if(e.state===ENEMY.CHASE){
-      e.facing=dx>=0?1:-1;
-      if(Math.abs(dx)<48&&dy<42&&e.attackCd<=0){e.state=ENEMY.WINDUP;e.stateTimer=.24;move=0;}
-      else{const target=Math.max(e.minX,Math.min(e.maxX,e.x+Math.sign(dx)*e.speed*dt*60));move=(target-e.x)/(dt*60);}
-      if(Math.abs(dx)>range*1.9)e.state=ENEMY.PATROL;
-    }else if(e.state===ENEMY.WINDUP){
-      e.facing=dx>=0?1:-1;e.stateTimer-=dt;
-      if(e.stateTimer<=0){const box={x:e.facing>0?e.x+e.w:e.x-38,y:e.y+6,w:38,h:36};if(rectOverlap(player,box))hurtPlayer(e.atk,e.x+e.w/2);effects.push({type:"enemySlash",x:e.x+e.w/2,y:e.y+22,facing:e.facing,color:"#ff5577",life:.18,maxLife:.18,vx:0,vy:0});e.attackCd=.72;e.state=ENEMY.RECOVER;e.stateTimer=.2;}
-}else if(e.state===ENEMY.RECOVER){e.stateTimer-=dt;if(e.stateTimer<=0)e.state=ENEMY.CHASE;}
-  }else if(e.type==="dashEnemy"){
-    if(e.state===ENEMY.PATROL){move=e.patrolDir*e.speed*.85;e.facing=e.patrolDir;if(e.x<=e.minX+.5)e.patrolDir=1;else if(e.x>=e.maxX-.5)e.patrolDir=-1;if(Math.abs(dx)<range&&dy<75)e.state=ENEMY.CHASE;}
-    else if(e.state===ENEMY.CHASE){e.facing=dx>=0?1:-1;if(Math.abs(dx)<150&&dy<48&&e.attackCd<=0){e.state=ENEMY.WINDUP;e.stateTimer=.42;}else{const target=Math.max(e.minX,Math.min(e.maxX,e.x+Math.sign(dx)*e.speed*dt*60));move=(target-e.x)/(dt*60);}}
-    else if(e.state===ENEMY.WINDUP){e.facing=dx>=0?1:-1;e.stateTimer-=dt;if(e.stateTimer<=0){e.chargeDir=e.facing;e.state=ENEMY.CHARGE;e.stateTimer=.25;e.chargeHit=false;}}
-    else if(e.state===ENEMY.CHARGE){e.stateTimer-=dt;move=e.chargeDir*5.5;if(rectOverlap(player,e)&&!e.chargeHit){e.chargeHit=true;hurtPlayer(e.atk,e.x+e.w/2);}if(e.stateTimer<=0){e.state=ENEMY.RECOVER;e.stateTimer=.4;e.attackCd=1.05;}}
-    else if(e.state===ENEMY.RECOVER){e.stateTimer-=dt;if(e.stateTimer<=0)e.state=ENEMY.CHASE;}
-}else{
-    e.fireCd=Math.max(0,e.fireCd-dt);
-    if(Math.abs(dx)<range&&dy<90){
-      e.facing=dx>=0?1:-1;if(Math.abs(dx)<165)move=-Math.sign(dx)*e.speed;
-      if(e.fireCd<=0){projectiles.push({x:e.facing>0?e.x+e.w:e.x-10,y:e.y+20,vx:e.facing*4.4,life:3.2,dmg:e.atk});e.fireCd=1.9;spawnParticles(e.x+e.w/2+e.facing*18,e.y+20,"#c56cff",8,120);}
-    }else{move=e.patrolDir*e.speed*.7;e.facing=e.patrolDir;if(e.x<=e.minX+.5)e.patrolDir=1;else if(e.x>=e.maxX-.5)e.patrolDir=-1;}
+// 更新敌人（锁定平台边界 + 重力 + 眩晕）
+function updateEnemy(en,dt){
+  if(!en.alive) return;
+  if(en.stun > 0){
+    en.stun -= dt;
+  }else{
+    // 巡逻
+    if(en.x <= en.platLeft) en.vx = 1.2;
+    else if(en.x + en.w >= en.platRight) en.vx = -1.2;
+    en.x += en.vx;
   }
-  e.vx=move;const bx=e.x;physicsMove(e,dt,true);e.moving=Math.abs(e.x-bx)>.05;e.vx=e.moving?move:0;e.walkAnim+=e.moving?dt*11:dt*1.5;
-  if(e.y>LEVELS[currentLevelIndex].killY){e.hp=0;e.dead=true;}
-}
-function updateProjectiles(dt){
-  for(const p of projectiles){
-    p.x+=p.vx*dt*60;p.life-=dt;if(p.life<=0||p.x<0||p.x>levelWidth){p.life=0;continue;}
-    if(rectOverlap(player,{x:p.x-6,y:p.y-6,w:12,h:12})){hurtPlayer(p.dmg,p.x);p.life=0;}
-  }
-  projectiles=projectiles.filter(p=>p.life>0);
+  en.vy += 0.55;
+  en.y += en.vy;
+  checkPlatformCollision(en);
+  if(en.hp <= 0) en.alive = false;
 }
 
-// ==================== 胜利 ====================
+// 通关判定
 function checkWin(){
-  if(gameState!==GameState.PLAYING||!portal)return;
-  portal.active=enemies.every(e=>e.dead);
-  if(portal.active&&rectOverlap(player,portal)){
-    const lv=LEVELS[currentLevelIndex],firstClear=!playerSave.completedLevels.includes(lv.id);let text="";
-    if(firstClear){
-      playerSave.maxHpBonus+=lv.reward.maxHpBonus||0;playerSave.atkBonus+=lv.reward.atkBonus||0;
-      if(lv.reward.skill==="emp")playerSave.hasEmp=true;playerSave.completedLevels.push(lv.id);
-      text=`首次通关奖励：\n生命上限 +${lv.reward.maxHpBonus||0}，攻击力 +${lv.reward.atkBonus||0}`;
-      if(lv.reward.skill==="emp")text+="\n⚡ 解锁主动技能：EMP 电磁脉冲\n下一关起显示在右侧普攻上方（键盘 E）";
-    }else text="本关奖励已领取过，重玩不会重复叠加属性。";
-    playerSave.unlockedLevel=Math.min(LEVELS.length-1,Math.max(playerSave.unlockedLevel,currentLevelIndex+1));saveWrite();updateSkillButton();
-    document.getElementById("rewardTitle").textContent=currentLevelIndex===LEVELS.length-1?"🏆 全部区域肃清！":"🎉 关卡胜利！";
-    document.getElementById("rewardInfo").textContent=text;document.getElementById("rewardNext").textContent=currentLevelIndex+1<LEVELS.length?"进入下一关":"返回主页";setState(GameState.REWARD);
-}
+  const allDead = enemies.every(e=>!e.alive);
+  if(!allDead) return;
+  const portal = {x:currentLevel.portalX,y:currentLevel.portalY,w:50,h:70};
+  if(rectOverlap(player,portal)){
+    game.state = "win";
+    game.levelIndex ++;
+    if(game.levelIndex >= levels.length) game.levelIndex = 0;
+  }
 }
 
-// ==================== 骨骼姿态与赛博模型 ====================
-function solveLimb(ax,ay,bx,by,l1,l2,bend){
-  let dx=bx-ax,dy=by-ay,d=Math.hypot(dx,dy);const maxD=l1+l2-.01;if(d>maxD){dx*=maxD/d;dy*=maxD/d;bx=ax+dx;by=ay+dy;d=maxD;}d=Math.max(d,1);
-  const a=(l1*l1-l2*l2+d*d)/(2*d),h=Math.sqrt(Math.max(0,l1*l1-a*a)),mx=ax+dx*(a/d),my=ay+dy*(a/d);
-  return {x:ax,y:ay,kx:mx+(-dy/d)*h*bend,ky:my+(dx/d)*h*bend,ex:bx,ey:by};
-}
-function computePose(ent,isPlayer){
-  const mode=isPlayer?(ent.attacking?"attack":ent.castTimer>0?"cast":!ent.onGround?"jump":"ground"):(ent.stun>0?"stun":ent.state===ENEMY.WINDUP?"windup":ent.state===ENEMY.CHARGE?"charge":"ground");
-  const phase=ent.walkAnim||0,scale=ent.h/52,breath=Math.sin(performance.now()*.004)*.8;
-  let hipY=-20*scale+breath*.5,lean=0,backFoot={x:-8*scale,y:0},frontFoot={x:8*scale,y:0},backHand={x:-10*scale,y:-22*scale},frontHand={x:10*scale,y:-22*scale},weaponAngle=.8,progress=0;
-  if(mode==="ground"){
-    const speedAmp=ent.type?(Math.abs(ent.vx||0)>.2?1:0):((keys.left||keys.right)?1:0);
-if(speedAmp){const s1=Math.sin(phase),c1=Math.cos(phase),s2=Math.sin(phase+Math.PI),c2=Math.cos(phase+Math.PI);backFoot={x:s1*14*scale,y:-Math.max(0,c1)*7*scale};frontFoot={x:s2*14*scale,y:-Math.max(0,c2)*7*scale};backHand={x:s2*11*scale,y:-22*scale};frontHand={x:s1*11*scale,y:-22*scale};hipY-=Math.abs(s1)*2*scale;}
-    else{backFoot={x:-8*scale,y:0};frontFoot={x:8*scale,y:0};backHand={x:-9*scale+breath*.3,y:-22*scale+breath};frontHand={x:10*scale,y:-22*scale+breath};}
-  }else if(mode==="jump"){backFoot={x:-9*scale,y:-7*scale};frontFoot={x:10*scale,y:-11*scale};backHand={x:-12*scale,y:-34*scale};frontHand={x:15*scale,y:-33*scale};hipY-=3*scale;}
-  else if(mode==="charge"){lean=8*scale;backFoot={x:-14*scale,y:-2*scale};frontFoot={x:-5*scale,y:-7*scale};backHand={x:-15*scale,y:-25*scale};frontHand={x:-10*scale,y:-27*scale};}
-  else if(mode==="windup"){lean=-4*scale;backHand={x:-11*scale,y:-28*scale};frontHand={x:-7*scale,y:-30*scale};}
-  else if(mode==="stun"){lean=-3*scale;backFoot={x:-9*scale,y:0};frontFoot={x:9*scale,y:0};backHand={x:-13*scale,y:-17*scale};frontHand={x:13*scale,y:-17*scale};}
-else if(mode==="cast"){lean=2*scale;backFoot={x:-11*scale,y:0};frontFoot={x:11*scale,y:0};backHand={x:-21*scale,y:-33*scale};frontHand={x:21*scale,y:-33*scale};}
-  else if(mode==="attack"){
-    progress=Math.max(0,Math.min(1,1-ent.atkTime/BALANCE.attackDuration));const e=progress<.5?2*progress*progress:1-Math.pow(-2*progress+2,2)/2;
-    weaponAngle=-2+e*3.35;lean=Math.sin(progress*Math.PI)*7*scale;backFoot={x:-11*scale,y:0};frontFoot={x:13*scale,y:0};
-    frontHand={x:lean+Math.cos(weaponAngle)*24*scale,y:-36*scale+Math.sin(weaponAngle)*24*scale};backHand={x:-8*scale,y:-23*scale};
+// 渲染
+function render(){
+  ctx.fillStyle = "#0b0b18";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  if(game.state === "home"){
+    ctx.fillStyle="#fff";
+    ctx.font="bold 42px sans-serif";
+    ctx.textAlign="center";
+    ctx.fillText("霓虹断序",canvas.width/2,canvas.height*0.35);
+    const btnY = canvas.height*0.55;
+    ctx.beginPath();
+    ctx.arc(canvas.width/2,btnY,55,0,Math.PI*2);
+    ctx.fillStyle="#224477";
+    ctx.fill();
+    ctx.fillStyle="#fff";
+    ctx.font="26px sans-serif";
+    ctx.fillText("开始游戏",canvas.width/2,btnY+8);
+    return;
   }
-  const hip={x:lean*.25,y:hipY},shoulder={x:lean,y:-36*scale+breath*.4},head={x:lean+2*scale,y:shoulder.y-11*scale,r:8*scale};
-  const backLeg=solveLimb(hip.x,hip.y,backFoot.x,backFoot.y,13*scale,13*scale,1),frontLeg=solveLimb(hip.x,hip.y,frontFoot.x,frontFoot.y,13*scale,13*scale,1),backArm=solveLimb(shoulder.x,shoulder.y,backHand.x,backHand.y,11*scale,11*scale,-1),frontArm=solveLimb(shoulder.x,shoulder.y,frontHand.x,frontHand.y,11*scale,11*scale,-1);
-const handAngle=mode==="attack"?weaponAngle:(mode==="windup"?-2.2:.75),bladeLen=32*scale,tip={x:frontArm.ex+Math.cos(handAngle)*bladeLen,y:frontArm.ey+Math.sin(handAngle)*bladeLen};
-  return {hip,shoulder,head,backLeg,frontLeg,backArm,frontArm,handAngle,tip,mode,progress,scale};
-}
-function drawLimb(a,color,alpha){ctx.lineCap="round";ctx.strokeStyle="rgba(5,10,22,"+(.95*alpha)+")";ctx.lineWidth=7.5;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(a.kx,a.ky);ctx.lineTo(a.ex,a.ey);ctx.stroke();ctx.strokeStyle=color;ctx.lineWidth=3.4;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(a.kx,a.ky);ctx.lineTo(a.ex,a.ey);ctx.stroke();ctx.fillStyle=color;ctx.beginPath();ctx.arc(a.kx,a.ky,2.8,0,Math.PI*2);ctx.fill();}
-function drawEnergyBlade(hand,tip,scale){ctx.save();ctx.lineCap="round";ctx.shadowColor="#5ef6ff";ctx.shadowBlur=16;ctx.strokeStyle="#50eaff";ctx.lineWidth=7*scale;ctx.beginPath();ctx.moveTo(hand.x,hand.y);ctx.lineTo(tip.x,tip.y);ctx.stroke();ctx.strokeStyle="#fff";ctx.lineWidth=2.5*scale;ctx.beginPath();ctx.moveTo(hand.x,hand.y);ctx.lineTo(tip.x,tip.y);ctx.stroke();ctx.restore();}
-function drawStickman(ent,isPlayer){
-  const pose=computePose(ent,isPlayer),cx=ent.x+ent.w/2,feetY=ent.y+ent.h,baseColor=isPlayer?"#ff85b8":ent.type==="dashEnemy"?"#ff9d57":ent.type==="rangedEnemy"?"#c77dff":"#6fa8ff",bodyColor=ent.hitFlash>0?"#ffffff":(ent.stun>0?"#7df7ff":baseColor),scale=pose.scale;
-  ctx.save();ctx.translate(cx,feetY);ctx.scale(ent.facing||1,1);ctx.shadowColor=bodyColor;ctx.shadowBlur=9;
-  const flutter=Math.sin(performance.now()*.012)*3;ctx.fillStyle=isPlayer?"rgba(255,90,160,.5)":"rgba(90,150,255,.25)";ctx.beginPath();ctx.moveTo(pose.shoulder.x-2,pose.shoulder.y);ctx.lineTo(-17*scale-Math.abs(ent.vx||0)*1.5,pose.shoulder.y+6*scale+flutter);ctx.lineTo(-13*scale,pose.shoulder.y+15*scale);ctx.closePath();ctx.fill();
-  drawLimb(pose.backArm,"rgba(130,80,120,.85)",.8);drawLimb(pose.backLeg,"rgba(130,80,120,.85)",.8);
-  ctx.fillStyle="#141b2f";ctx.strokeStyle=bodyColor;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(pose.shoulder.x-7*scale,pose.shoulder.y);ctx.lineTo(pose.shoulder.x+8*scale,pose.shoulder.y);ctx.lineTo(pose.hip.x+5*scale,pose.hip.y);ctx.lineTo(pose.hip.x-5*scale,pose.hip.y);ctx.closePath();ctx.fill();ctx.stroke();
-ctx.fillStyle=isPlayer?"#6ff5ff":ent.stun>0?"#7df7ff":"#ff5478";ctx.beginPath();ctx.arc(pose.shoulder.x+1,pose.shoulder.y+6*scale,2.5*scale,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle="#10182b";ctx.strokeStyle=bodyColor;ctx.beginPath();ctx.arc(pose.head.x,pose.head.y,pose.head.r,0,Math.PI*2);ctx.fill();ctx.stroke();
-  ctx.strokeStyle=isPlayer?"#69f6ff":"#ff4f70";ctx.lineWidth=3*scale;ctx.beginPath();ctx.moveTo(pose.head.x+1*scale,pose.head.y);ctx.lineTo(pose.head.x+8*scale,pose.head.y-1*scale);ctx.stroke();
-  if(!isPlayer){ctx.strokeStyle=bodyColor;ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(pose.head.x-2,pose.head.y-pose.head.r);ctx.lineTo(pose.head.x-5,pose.head.y-pose.head.r-6*scale);ctx.stroke();}
-  drawLimb(pose.frontLeg,bodyColor,1);ctx.fillStyle=bodyColor;ctx.beginPath();ctx.arc(pose.hip.x,pose.hip.y,3,0,Math.PI*2);ctx.fill();
-  if(!isPlayer&&ent.type==="dashEnemy"){ctx.fillStyle="#ff9d57";ctx.fillRect(pose.shoulder.x-10*scale,pose.shoulder.y-3*scale,10*scale,6*scale);}
-  if(ent.state===ENEMY.WINDUP&&ent.stun<=0){ctx.fillStyle="#ffe066";ctx.font="bold 16px system-ui";ctx.textAlign="center";ctx.fillText("!",0,pose.head.y-pose.head.r-10);}
-drawLimb(pose.frontArm,bodyColor,1);ctx.shadowBlur=0;
-  if(isPlayer)drawEnergyBlade({x:pose.frontArm.ex,y:pose.frontArm.ey},pose.tip,scale);
-  else{const h=pose.frontArm,l=ent.type==="rangedEnemy"?22*scale:15*scale;ctx.strokeStyle=ent.type==="rangedEnemy"?"#d58aff":"#ff708f";ctx.lineWidth=ent.type==="rangedEnemy"?4:3;ctx.beginPath();ctx.moveTo(h.ex,h.ey);ctx.lineTo(h.ex+Math.cos(pose.handAngle)*l,h.ey+Math.sin(pose.handAngle)*l);ctx.stroke();}
-  if(isPlayer&&ent.attacking&&pose.progress>.08&&pose.progress<.95){
-    ctx.save();ctx.globalCompositeOperation="lighter";const r=60*scale;ctx.strokeStyle="rgba(95,246,255,.8)";ctx.lineWidth=15*(1-pose.progress*.45);ctx.shadowColor="#5ef6ff";ctx.shadowBlur=22;
-    ctx.beginPath();ctx.arc(0,-28*scale,r,-1.55+pose.progress*1.1,-.1+pose.progress*1.1);ctx.stroke();ctx.strokeStyle="#fff";ctx.lineWidth=3.5;ctx.beginPath();ctx.arc(0,-28*scale,r,-1.5+pose.progress*1.1,-.15+pose.progress*1.1);ctx.stroke();ctx.restore();
+  if(game.state === "win"){
+    ctx.fillStyle="#fff";
+    ctx.font="bold 36px sans-serif";
+    ctx.textAlign="center";
+    ctx.fillText("关卡完成！",canvas.width/2,canvas.height/2);
+    return;
   }
+  // 关卡渲染
+  ctx.save();
+  ctx.translate(-camera.x,0);
+  // 地面
+  ctx.fillStyle="#252b40";
+  ctx.fillRect(0,currentLevel.groundY,currentLevel.mapW,canvas.height-currentLevel.groundY);
+  // 平台
+  ctx.fillStyle="#384058";
+  for(const p of currentLevel.platforms) ctx.fillRect(p.x,p.y,p.w,p.h);
+  // 传送门
+  ctx.fillStyle="#40ffc0";
+  ctx.fillRect(currentLevel.portalX,currentLevel.portalY,50,70);
+  // 敌人
+  for(const en of enemies){
+    if(!en.alive) continue;
+    ctx.fillStyle = en.stun>0 ? "#8855ff" : "#ff5577";
+    ctx.fillRect(en.x,en.y,en.w,en.h);
+  }
+  // 玩家
+  ctx.fillStyle="#55aaff";
+  ctx.fillRect(player.x,player.y,player.w,player.h);
   ctx.restore();
-  if(!isPlayer&&ent.stun>0){ctx.save();ctx.fillStyle="#7df7ff";ctx.font="bold 13px system-ui";ctx.textAlign="center";ctx.fillText("⚡ 眩晕",ent.x+ent.w/2,ent.y-16);ctx.restore();}
-}
 
-// ==================== 绘制 ====================
-const bgSeed=[];let seed=2077;for(let i=0;i<70;i++){seed=(seed*16807)%2147483647;bgSeed.push(35+(seed%85));}
-function drawBackground(off){
-  const groundScreenY=420-off.y,g=ctx.createLinearGradient(0,0,0,viewH);g.addColorStop(0,"#070b1d");g.addColorStop(.58,"#15142f");g.addColorStop(1,"#070913");ctx.fillStyle=g;ctx.fillRect(0,0,viewW,viewH);
-  ctx.save();ctx.translate(-(off.x*.15)%120,0);
-  for(let i=-2;i<32;i++){const x=i*58,w=40+Math.abs(i%3)*8,h=bgSeed[(i+70)%bgSeed.length]*2.4;ctx.fillStyle="#10152a";ctx.fillRect(x,groundScreenY-h,w,h+120);ctx.fillStyle=i%2?"rgba(70,220,255,.2)":"rgba(255,80,160,.18)";for(let wy=groundScreenY-h+10;wy<groundScreenY-10;wy+=20)for(let wx=x+7;wx<x+w-6;wx+=13)ctx.fillRect(wx,wy,4,6);}ctx.restore();
-}
-function drawWorldObjects(){
-  const lv=LEVELS[currentLevelIndex];
-  ctx.save();ctx.strokeStyle="rgba(255,60,110,.28)";ctx.setLineDash([10,12]);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,lv.killY);ctx.lineTo(levelWidth,lv.killY);ctx.stroke();ctx.restore();
-for(const p of platforms){ctx.fillStyle="#192238";ctx.fillRect(p.x,p.y,p.w,p.h);const g=ctx.createLinearGradient(p.x,0,p.x+p.w,0);g.addColorStop(0,"#4ee7ff");g.addColorStop(.5,"#956bff");g.addColorStop(1,"#ff5fa8");ctx.fillStyle=g;ctx.fillRect(p.x,p.y,p.w,3);ctx.fillStyle="rgba(110,220,255,.09)";for(let x=p.x+12;x<p.x+p.w-12;x+=28)ctx.fillRect(x,p.y+8,12,2);}
-  ctx.save();ctx.strokeStyle="#59eaff";ctx.shadowColor="#59eaff";ctx.shadowBlur=16;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(2,-120);ctx.lineTo(2,540);ctx.moveTo(levelWidth-2,-120);ctx.lineTo(levelWidth-2,540);ctx.stroke();ctx.restore();
-  const cpX=lv.checkpoint.x;ctx.save();ctx.strokeStyle=checkpointActive?"#6ff7ff":"#7d769c";ctx.fillStyle=checkpointActive?"#6ff7ff":"#7d769c";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(cpX,420);ctx.lineTo(cpX,350);ctx.stroke();ctx.beginPath();ctx.moveTo(cpX,350);ctx.lineTo(cpX+24,360);ctx.lineTo(cpX,370);ctx.closePath();ctx.fill();ctx.restore();
-  if(portal){
-    ctx.save();ctx.translate(portal.x+portal.w/2,portal.y+portal.h/2);const col=portal.active?"#5ef6ff":"#765b91";ctx.strokeStyle=col;ctx.shadowColor=col;ctx.shadowBlur=portal.active?26:8;ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(0,0,portal.w/2,portal.h/2,0,0,Math.PI*2);ctx.stroke();ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,0,portal.w/2-8,portal.h/2-10,0,0,Math.PI*2);ctx.stroke();
-if(portal.active){ctx.globalAlpha=.2;ctx.fillStyle="#5ef6ff";ctx.beginPath();ctx.ellipse(0,0,portal.w/2-6,portal.h/2-8,0,0,Math.PI*2);ctx.fill();}
-    ctx.globalAlpha=1;ctx.fillStyle=col;ctx.font="bold 12px system-ui";ctx.textAlign="center";ctx.fillText(portal.active?"出口已开启":"传送门未解锁",0,-portal.h/2-12);ctx.restore();
+  // 绘制虚拟按键（屏幕空间，不受相机偏移）
+  function drawCircle(btn,col){
+    ctx.beginPath();
+    ctx.arc(btn.cx,btn.cy,btn.r,0,Math.PI*2);
+    ctx.fillStyle=col;
+    ctx.fill();
   }
-  for(const p of projectiles){ctx.save();ctx.fillStyle="#d37cff";ctx.shadowColor="#c45eff";ctx.shadowBlur=14;ctx.beginPath();ctx.arc(p.x,p.y,6,0,Math.PI*2);ctx.fill();ctx.restore();}
-  if(player&&!(player.invuln>0&&Math.floor(player.invuln*20)%2===0))drawStickman(player,true);
-  for(const e of enemies){if(e.dead)continue;drawStickman(e,false);ctx.fillStyle="rgba(0,0,0,.65)";ctx.fillRect(e.x-2,e.y-10,e.w+4,4);ctx.fillStyle="#ff5577";ctx.fillRect(e.x-2,e.y-10,(e.w+4)*Math.max(0,e.hp/e.maxHp),4);}
-}
-function drawEffects(){
-  for(const w of empWaves){
-    const p=1-w.life/w.maxLife,r=w.radius*(.18+.82*(1-Math.pow(1-p,2))),a=1-p;ctx.save();ctx.globalCompositeOperation="lighter";ctx.globalAlpha=a;ctx.strokeStyle="#5ef6ff";ctx.shadowColor="#5ef6ff";ctx.shadowBlur=24;ctx.lineWidth=8*(1-p)+2;ctx.beginPath();ctx.arc(w.x,w.y,r,0,Math.PI*2);ctx.stroke();ctx.strokeStyle="#d8ffff";ctx.lineWidth=2;ctx.beginPath();ctx.arc(w.x,w.y,r*.86,0,Math.PI*2);ctx.stroke();
-for(let i=0;i<14;i++){const ang=i/14*Math.PI*2+p*1.8,rr=r*.82;ctx.beginPath();ctx.moveTo(w.x+Math.cos(ang)*(rr-14),w.y+Math.sin(ang)*(rr-14));ctx.lineTo(w.x+Math.cos(ang+.06)*rr,w.y+Math.sin(ang+.06)*rr);ctx.lineTo(w.x+Math.cos(ang)*(rr+10),w.y+Math.sin(ang)*(rr+10));ctx.stroke();}ctx.restore();
+  drawCircle(buttons.left,"#192438");
+  drawCircle(buttons.right,"#192438");
+  drawCircle(buttons.jump,"#192438");
+  drawCircle(buttons.attack,"#282038");
+  if(game.skillEmpUnlocked){
+    drawCircle(buttons.emp,game.empCd>0?"#222233":"#203848");
+    ctx.fillStyle="#99eeff";
+    ctx.font="22px sans-serif";
+    ctx.textAlign="center";
+    ctx.fillText("EMP",buttons.emp.cx,buttons.emp.cy+7);
   }
-  for(const fx of effects){const a=Math.max(0,fx.life/fx.maxLife);ctx.save();ctx.globalAlpha=a;ctx.translate(fx.x,fx.y);ctx.scale(fx.facing||1,1);ctx.strokeStyle=fx.color;ctx.lineWidth=6;ctx.shadowColor=fx.color;ctx.shadowBlur=14;ctx.beginPath();ctx.arc(0,0,36,-.8,.7);ctx.stroke();ctx.restore();}
-  ctx.save();ctx.globalCompositeOperation="lighter";for(const p of particles){ctx.globalAlpha=Math.max(0,p.life/p.maxLife);ctx.fillStyle=p.color;ctx.fillRect(p.x-p.size/2,p.y-p.size/2,p.size,p.size);}ctx.restore();
-  for(const t of damageTexts){ctx.save();ctx.globalAlpha=Math.min(1,t.life/.25);ctx.font="bold 19px system-ui";ctx.textAlign="center";ctx.lineWidth=4;ctx.strokeStyle="rgba(10,6,24,.9)";ctx.strokeText(t.value,t.x,t.y);ctx.fillStyle=t.color;ctx.fillText(t.value,t.x,t.y);ctx.restore();}
-}
-function drawHUD(){
-  if(!player)return;ctx.save();
-  const x=14,y=56;ctx.fillStyle="rgba(8,16,32,.82)";ctx.fillRect(x,y,166,38);ctx.fillStyle="rgba(255,255,255,.14)";ctx.fillRect(x+8,y+20,150,8);ctx.fillStyle=player.hp/player.maxHp>.3?"#ff5d91":"#ff334f";ctx.fillRect(x+8,y+20,150*Math.max(0,player.hp/player.maxHp),8);ctx.fillStyle="#ffe8f1";ctx.font="bold 11px system-ui";ctx.textAlign="left";ctx.fillText("HP "+Math.ceil(player.hp)+" / "+player.maxHp,x+8,y+14);
-  const alive=enemies.filter(e=>!e.dead).length,lv=LEVELS[currentLevelIndex],text=portal.active?"✔ 出口已开启，前往右侧传送门！":lv.name+" · 敌人 "+alive;
-  ctx.font="bold 12px system-ui";const w=Math.min(viewW-20,ctx.measureText(text).width+22);ctx.fillStyle="rgba(8,16,32,.82)";ctx.fillRect(viewW-w-14,y,w,28);ctx.fillStyle=portal.active?"#7df7ff":"#c7ecff";ctx.textAlign="right";ctx.fillText(text,viewW-25,y+19);
-  if(viewW>=640){const bw=210,bx=(viewW-bw)/2,by=64;ctx.fillStyle="rgba(255,255,255,.16)";ctx.fillRect(bx,by,bw,4);ctx.fillStyle="#ff88bb";ctx.fillRect(bx,by,bw*(player.x/levelWidth),4);ctx.fillStyle=portal.active?"#5ef6ff":"#9a84b8";ctx.fillRect(bx+bw-4,by-4,4,12);}
-let target=null,label="";
-  if(portal.active){target=portal.x+portal.w/2;label="出口 →";}
-  else if(alive<=2){let nearest=null,best=Infinity;for(const e of enemies)if(!e.dead){const d=Math.abs(e.x-player.x);if(d<best){best=d;nearest=e;}}if(nearest){target=nearest.x;label="敌人 →";}}
-  if(target!==null){const sx=target-camera.getOffset().x;if(sx<20||sx>viewW-20){const left=sx<20,ix=left?34:viewW-34,txt=left?label.replace("→","←"):label;ctx.fillStyle="rgba(8,20,38,.85)";ctx.fillRect(ix-32,viewH*.34-18,64,36);ctx.fillStyle="#7df7ff";ctx.font="bold 13px system-ui";ctx.textAlign="center";ctx.fillText(txt,ix,viewH*.34+5);}}
-  ctx.restore();
-}
-function draw(){
-  if(gameState===GameState.HOME||gameState===GameState.LEVEL){drawBackground({x:0,y:0});return;}
-  const off=camera.getOffset();drawBackground(off);ctx.save();ctx.translate(-off.x,-off.y);drawWorldObjects();drawEffects();ctx.restore();
-  if(gameState===GameState.PLAYING||gameState===GameState.PAUSED)drawHUD();
+  ctx.fillStyle="#aaddff";
+  ctx.font="22px sans-serif";
+  ctx.textAlign="center";
+  ctx.fillText("←",buttons.left.cx,buttons.left.cy+7);
+  ctx.fillText("→",buttons.right.cx,buttons.right.cy+7);
+  ctx.fillText("跳",buttons.jump.cx,buttons.jump.cy+7);
+  ctx.fillText("攻",buttons.attack.cx,buttons.attack.cy+7);
 }
 
-// ==================== 主循环 ====================
-function updateFixed(dt){
-  if(gameState!==GameState.PLAYING)return;
-  updatePlayer(dt);if(gameState!==GameState.PLAYING)return;
-  for(const e of enemies)updateEnemy(e,dt);updateProjectiles(dt);updateEffects(dt);checkWin();
-  if(gameState===GameState.PLAYING)camera.update(player,dt);updateSkillHud();
+let lastTime = 0;
+function loop(time){
+  const dt = Math.min((time - lastTime)/1000,0.05);
+  lastTime = time;
+  if(game.state === "level"){
+    updatePlayer(dt);
+    for(const en of enemies) updateEnemy(en,dt);
+    checkWin();
+  }
+  render();
+  requestAnimationFrame(loop);
 }
-let lastTime=performance.now(),accum=0;
-function gameLoop(now){
-  const frame=Math.min(.05,Math.max(0,(now-lastTime)/1000));lastTime=now;
-  if(gameState===GameState.PLAYING){
-    accum+=frame;let steps=0;
-    while(accum>=FIXED_DT&&steps<5){updateFixed(FIXED_DT);accum-=FIXED_DT;steps++;if(gameState!==GameState.PLAYING){accum=0;break;}}
-  }else accum=0;
-  draw();requestAnimationFrame(gameLoop);
-}
-
-// ==================== 按钮事件与关卡自检 ====================
-async function toggleFullscreen(){
-  try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else showToast("当前浏览器不支持网页全屏，可横屏体验");}
-catch(_){showToast("浏览器限制了全屏，可直接横屏游玩");}setTimeout(resize,120);
-}
-document.getElementById("startBtn").addEventListener("click",()=>startLevel(playerSave.unlockedLevel));
-document.getElementById("levelBtn").addEventListener("click",()=>{renderLevelList();setState(GameState.LEVEL);});
-document.getElementById("backLevel").addEventListener("click",()=>setState(GameState.HOME));
-document.getElementById("resetSaveBtn").addEventListener("click",()=>{playerSave={...defaultSave,completedLevels:[]};try{localStorage.removeItem(SAVE_KEY);}catch(_){}updateSkillButton();renderLevelList();showToast("本地进度已重置");});
-document.getElementById("resumeBtn").addEventListener("click",()=>setState(GameState.PLAYING));
-document.getElementById("pauseRestart").addEventListener("click",()=>startLevel(currentLevelIndex));
-document.getElementById("pauseHome").addEventListener("click",()=>setState(GameState.HOME));
-document.getElementById("loseRestart").addEventListener("click",()=>startLevel(currentLevelIndex));
-document.getElementById("checkpointBtn").addEventListener("click",()=>{const cp=LEVELS[currentLevelIndex].checkpoint;resetPlayer();player.x=cp.x;player.y=cp.groundY-player.h;player._wasOnGround=true;player.invuln=1.5;checkpointActive=true;camera.snapTo(player);setState(GameState.PLAYING);});
-document.getElementById("loseHome").addEventListener("click",()=>setState(GameState.HOME));
-document.getElementById("rewardHome").addEventListener("click",()=>setState(GameState.HOME));
-document.getElementById("rewardNext").addEventListener("click",()=>{if(currentLevelIndex+1<LEVELS.length)startLevel(currentLevelIndex+1);else setState(GameState.HOME);});
-document.getElementById("backInGame").addEventListener("click",()=>setState(GameState.HOME));
-document.getElementById("pauseBtn").addEventListener("click",togglePause);
-document.getElementById("fullBtn").addEventListener("click",toggleFullscreen);
-document.getElementById("homeFullBtn").addEventListener("click",toggleFullscreen);
-
-function validateLevels(){
-  const issues=[];
-  LEVELS.forEach((lv,i)=>{
-    if(lv.width<2500)issues.push(`关卡${i+1}长度过短`);
-    lv.enemies.forEach((e,j)=>{const p=lv.platforms.find(pl=>Math.abs(pl.y-e.groundY)<1&&e.x>=pl.x+4&&e.x+28<=pl.x+pl.w-4);if(!p)issues.push(`关卡${i+1}第${j+1}个敌人无对应平台`);else if(p.w<110)issues.push(`关卡${i+1}第${j+1}个敌人平台过窄`);});
-  });
-  return issues;
-}
-
-platforms=[];enemies=[];player=null;portal=null;updateSkillButton();setState(GameState.HOME);
-requestAnimationFrame(gameLoop);
+// 主页点击
+canvas.addEventListener("click",()=>{
+  if(game.state === "home"){
+    game.levelIndex = 0;
+    loadLevel(0);
+  }
+  if(game.state === "win"){
+    loadLevel(game.levelIndex);
+  }
+});
+requestAnimationFrame(loop);
 </script>
 </body>
 </html>
