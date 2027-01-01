@@ -3,463 +3,388 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="screen-orientation" content="landscape">
-<meta name="x5-orientation" content="landscape">
 <title>霓虹断序</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-html,body{
-  width:100%;
-  height:100%;
-  overflow:hidden;
-  background:#050710;
-  display:flex;
-  justify-content:center;
-  align-items:center;
-}
-#wrap{
-  position:relative;
-}
-#gameCanvas{
-  background:#0c101c;
-}
+html,body{width:100%;height:100%;overflow:hidden;background:#050710;touch-action:none}
+#wrap{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+#gameCanvas{background:#0c101c}
 .ctrl{
   position:absolute;
-  bottom:12px;
-  width:96%;
-  left:2%;
+  bottom:16px;
+  width:94%;
+  left:3%;
   display:flex;
   justify-content:space-between;
+  align-items:flex-end;
   pointer-events:none;
 }
-.btn{
-  width:64px;height:64px;
+.ctrl-group{
+  display:flex;
+  gap:12px;
+  pointer-events:auto;
+}
+.ctrl-btn{
+  width:72px;height:72px;
   background:rgba(120,180,255,0.12);
   border:1px solid rgba(120,180,255,0.35);
   border-radius:50%;
   color:#8cf;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  pointer-events:auto;
-  user-select:none;
-  font-size:18px;
-}
-#fullBtn{
-  position:absolute;
-  top:10px;
-  right:10px;
-  padding:6px 12px;
-  background:rgba(120,180,255,0.18);
-  border:1px solid rgba(120,180,255,0.4);
-  color:#8cf;
-  border-radius:6px;
-  z-index:5;
-}
-/* 主页面板 */
-#homeUI{
-  position:absolute;
-  inset:0;
-  background:rgba(5,7,16,0.92);
-  display:flex;
-  flex-direction:column;
-  justify-content:center;
-  align-items:center;
-  z-index:10;
-  color:#fff;
-  gap:24px;
-}
-#homeUI h1{
-  font-size:36px;
-  color:#ff88bb;
-  text-shadow:0 0 12px #ff4488;
-}
-.homeBtn{
-  padding:12px 28px;
   font-size:20px;
-  border:none;
-  border-radius:8px;
-  background:#ff6699;
-  color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  user-select:none;
+  -webkit-tap-highlight-color:transparent;
 }
-#levelPanel{
-  display:none;
+.ctrl-btn.active{
+  background:rgba(120,180,255,0.45);
+  border-color:#8cf;
+  transform:scale(0.95);
+}
+#fullBtn{position:absolute;top:10px;right:10px;padding:6px 12px;background:rgba(120,180,255,0.18);border:1px solid rgba(120,180,255,0.4);color:#b8d8ff;border-radius:6px;z-index:5}
+#backInGame{position:absolute;top:10px;left:10px;padding:6px 12px;background:rgba(255,120,150,0.22);border:1px solid rgba(255,120,150,0.5);color:#ffb8cc;border-radius:6px;z-index:5}
+.ui-panel{position:absolute;inset:0;background:rgba(5,7,16,0.92);z-index:10;display:none;flex-direction:column;align-items:center;justify-content:center;gap:20px;color:#fff}
+.ui-panel h2{font-size:26px}
+.homeBtn{padding:12px 28px;font-size:20px;border:none;border-radius:8px;background:#ff6699;color:#fff;cursor:pointer}
+.damage-number{
   position:absolute;
-  inset:0;
-  background:rgba(5,7,16,0.95);
-  z-index:11;
-  flex-direction:column;
-  justify-content:center;
-  align-items:center;
-  gap:16px;
-  color:#fff;
+  color:#ffdd66;
+  font-weight:bold;
+  text-shadow:0 0 6px #ff8822;
+  pointer-events:none;
+  font-size:20px;
 }
 </style>
 </head>
 <body>
 <div id="wrap">
-  <div id="homeUI">
-    <h1>霓虹断序</h1>
+  <div id="homeUI" class="ui-panel" style="z-index:10">
+    <h1 style="font-size:36px;color:#ff88bb;text-shadow:0 0 12px #ff4488">霓虹断序</h1>
     <button class="homeBtn" id="startBtn">开始游戏</button>
-    <button class="homeBtn" id="selectLevelBtn">选择关卡</button>
+    <button class="homeBtn" id="levelBtn">选择关卡（待完善）</button>
   </div>
-  <div id="levelPanel">
-    <h2>关卡选择（待完善）</h2>
-    <p>后续在这里添加关卡列表</p>
-    <button class="homeBtn" id="backHomeBtn">返回主页</button>
+  <div id="levelPanel" class="ui-panel" style="z-index:11">
+    <h2>关卡选择</h2>
+    <p>后续添加关卡列表</p>
+    <button class="homeBtn" id="backLevel">返回主页</button>
   </div>
+  <div id="winPanel" class="ui-panel" style="z-index:12">
+    <h2>🎉 关卡胜利！</h2>
+    <button class="homeBtn" id="winHome">返回主页</button>
+  </div>
+  <div id="losePanel" class="ui-panel" style="z-index:12">
+    <h2>💀 任务失败</h2>
+    <button class="homeBtn" id="loseRestart">重新挑战</button>
+    <button class="homeBtn" id="loseHome">返回主页</button>
+  </div>
+
+  <button id="backInGame">返回主页</button>
   <button id="fullBtn">全屏</button>
-  <canvas id="gameCanvas" width="900" height="500"></canvas>
+  <canvas id="gameCanvas"></canvas>
+  <div id="damageContainer"></div>
   <div class="ctrl">
-    <div style="display:flex;gap:10px">
-      <div class="btn" id="btnL">←</div>
-      <div class="btn" id="btnR">→</div>
+    <div class="ctrl-group">
+      <div class="ctrl-btn" data-key="left">←</div>
+      <div class="ctrl-btn" data-key="right">→</div>
     </div>
-    <div style="display:flex;gap:10px">
-      <div class="btn" id="btnJ">跳</div>
-      <div class="btn" id="btnA">攻</div>
+    <div class="ctrl-group">
+      <div class="ctrl-btn" data-key="jump">跳</div>
+      <div class="ctrl-btn" data-key="attack">攻</div>
     </div>
   </div>
 </div>
 
-<script>
+<script type="module">
+import 'https://esm.sh/number-flow'
+import bezier from 'https://esm.sh/bezier-easing'
+
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
-const wrap = document.getElementById("wrap");
-const fullBtn = document.getElementById("fullBtn");
+const damageContainer = document.getElementById("damageContainer");
+const cameraEase = bezier(0.22, 0.61, 0.36, 1);
+const easeSpeed = 0.06;
+
+function resize(){
+  const w = Math.min(window.innerWidth,900);
+  const h = Math.min(window.innerHeight,500);
+  canvas.width = w; canvas.height = h;
+}
+resize();
+window.addEventListener("resize",resize);
+
 const homeUI = document.getElementById("homeUI");
 const levelPanel = document.getElementById("levelPanel");
-const startBtn = document.getElementById("startBtn");
-const selectLevelBtn = document.getElementById("selectLevelBtn");
-const backHomeBtn = document.getElementById("backHomeBtn");
+const winPanel = document.getElementById("winPanel");
+const losePanel = document.getElementById("losePanel");
+const backInGame = document.getElementById("backInGame");
 
-// 全屏
-fullBtn.onclick = async ()=>{
-  if (!document.fullscreenElement) await wrap.requestFullscreen?.();
-  else await document.exitFullscreen?.();
-};
-
-// 页面缩放适配
-function resizeCanvas(){
-  const ratio = canvas.width / canvas.height;
-  let w = window.innerWidth;
-  let h = w / ratio;
-  if(h > window.innerHeight){
-    h = window.innerHeight;
-    w = h * ratio;
-  }
-  wrap.style.width = w + "px";
-  wrap.style.height = h + "px";
+function showPanel(el){
+  homeUI.style.display="none";levelPanel.style.display="none";winPanel.style.display="none";losePanel.style.display="none";
+  if(el) el.style.display="flex";
 }
-window.addEventListener("resize", resizeCanvas);
-resizeCanvas();
+showPanel(homeUI);
 
-// 界面状态：home / levelSelect / battle
-let screenState = "home";
-let camera = {x:0}; // 卷轴摄像机
+// 按键状态
+const keys = {left:false,right:false,jump:false,attack:false};
+const btnList = document.querySelectorAll(".ctrl-btn");
+btnList.forEach(btn=>{
+  const keyName = btn.dataset.key;
+  const set = (val)=>{
+    keys[keyName] = val;
+    btn.classList.toggle("active", val);
+  }
+  // 触摸
+  btn.addEventListener("touchstart",e=>{e.preventDefault(); set(true);})
+  btn.addEventListener("touchend",()=>set(false))
+  btn.addEventListener("touchcancel",()=>set(false))
+  // 鼠标
+  btn.addEventListener("mousedown",()=>set(true))
+  btn.addEventListener("mouseup",()=>set(false))
+  btn.addEventListener("mouseleave",()=>set(false))
+})
 
-// 玩家
-const player = {
-  x: 100, y: 350, w:28, h:48,
-  vx:0, vy:0, speed:5, jumpPower:-15,
-  hp:100, maxHp:100,
-  onGround:false,
-  state:"idle",
-  attackTimer:0,
-  attackPre:7, attackHit:6, attackPost:9,
-  faceRight:true,
-  hurtFlash:0
+// 飘字生成
+function spawnDamageText(worldX, worldY, value){
+  const off = camera.getOffset();
+  const el = document.createElement("number-flow");
+  el.className = "damage-number";
+  el.style.left = (worldX - off.x) + "px";
+  el.style.top = (worldY - off.y) + "px";
+  el.value = 0;
+  damageContainer.appendChild(el);
+  el.update(value);
+  let life = 50;
+  function animate(){
+    life--;
+    el.style.top = parseFloat(el.style.top) - 1.2 + "px";
+    el.style.opacity = life / 50;
+    if(life > 0) requestAnimationFrame(animate);
+    else el.remove();
+  }
+  animate();
+}
+
+// 相机
+const camera = {
+  x:0,y:0,targetX:0,targetY:0,shakeX:0,shakeY:0,shakeTime:0,
+  follow(target){
+    this.targetX = target.x - canvas.width/2;
+    this.targetY = target.y - canvas.height/2;
+  },
+  update(){
+    const dx = this.targetX - this.x;
+    const dy = this.targetY - this.y;
+    const t = Math.min(1, easeSpeed * Math.hypot(dx, dy));
+    const p = cameraEase(t);
+    this.x += dx * p;
+    this.y += dy * p;
+
+    if(this.shakeTime>0){
+      this.shakeX = (Math.random()-0.5)*this.shakeTime;
+      this.shakeY = (Math.random()-0.5)*this.shakeTime;
+      this.shakeTime *= 0.9;
+    }else this.shakeX=this.shakeY=0;
+  },
+  getOffset(){return {x:this.x+this.shakeX,y:this.y+this.shakeY}}
 };
-const keys = { left:false, right:false, jump:false, attack:false };
+function screenShake(amt){camera.shakeTime = amt;}
 
-// 攻击特效
-let attackEffect = null;
-// 怪物数组
+const player = {
+  x:120,y:300,w:28,h:38,
+  vx:0,vy:0,speed:4,jumpPower:-11,gravity:0.45,
+  hp:100,maxHp:100,onGround:false,facing:1,
+  attacking:false,atkTimer:0,atkBox:{x:0,y:0,w:40,h:32},
+  knockbackX:0,knockbackY:0
+};
+
+const ENEMY = {PATROL:0,ALERT:1,CHASE:2,ATTACK:3,LOST:4};
+function makeEnemy(x,y){
+  return {
+    x,y,w:26,h:32,vx:0,vy:0,
+    hp:40,maxHp:40,state:ENEMY.PATROL,
+    patrolStart:x,patrolRange:90,patrolDir:1,
+    detectRange:130,attackRange:42,
+    attackCooldown:0,knockbackX:0,knockbackY:0
+  }
+}
 let enemies = [];
-// 伤害文字
-let damageTexts = [];
-
-// 超长卷轴地图平台
-const platforms = [
-  {x:0, y:430, w:1200, h:70},
-  {x:220, y:340, w:180, h:16},
-  {x:520, y:280, w:160, h:16},
-  {x:800, y:330, w:200, h:16},
-  {x:1100, y:270, w:220, h:16}
+let platforms = [
+  {x:0,y:420,w:1200,h:24},
+  {x:260,y:340,w:140,h:16},
+  {x:520,y:270,w:130,h:16},
+  {x:760,y:350,w:150,h:16}
 ];
-const MAP_END_X = 1400;
+
+document.getElementById("startBtn").onclick = startGame;
+document.getElementById("levelBtn").onclick = ()=>showPanel(levelPanel);
+document.getElementById("backLevel").onclick = ()=>showPanel(homeUI);
+document.getElementById("winHome").onclick = ()=>showPanel(homeUI);
+document.getElementById("loseHome").onclick = ()=>showPanel(homeUI);
+document.getElementById("loseRestart").onclick = startGame;
+backInGame.onclick = ()=>showPanel(homeUI);
+document.getElementById("fullBtn").onclick = ()=>document.documentElement.requestFullscreen?.();
+
+function startGame(){
+  player.x = 120; player.y = 300;
+  player.vx = player.vy = 0; player.hp = player.maxHp;
+  player.attacking = false; player.atkTimer = 0;
+  enemies = [makeEnemy(320,388), makeEnemy(600,238), makeEnemy(820,318)];
+  damageContainer.innerHTML = "";
+  showPanel(null);
+}
 
 function rectOverlap(a,b){
-  return a.x < b.x + b.w && a.x + a.w > b.x &&
-         a.y < b.y + b.h && a.y + a.h > b.y;
+  return a.x < b.x+b.w && a.x+a.w > b.x && a.y < b.y+b.h && a.y+a.h > b.y;
 }
-
-// 生成怪物：带巡逻、仇恨范围
-function spawnEnemy(x){
-  return {
-    x, y:380, w:26, h:44,
-    vx:0, hp:40, maxHp:40, speed:1.8,
-    patrolLeft:x - 80, patrolRight:x + 80,
-    state:"patrol", hurtTimer:0,
-    detectRange:160, attackRange:32, atkCd:0
-  };
-}
-
-// 初始化一局
-function initBattle(){
-  player.x = 100; player.y = 350;
-  player.vx = player.vy = 0;
-  player.hp = player.maxHp;
-  player.state = "idle";
-  player.attackTimer = 0;
-  player.faceRight = true;
-  player.hurtFlash = 0;
-  camera.x = 0;
-  attackEffect = null;
-  damageTexts = [];
-  enemies = [
-    spawnEnemy(350),
-    spawnEnemy(650),
-    spawnEnemy(950)
-  ];
-}
-
-// 玩家更新
-function updatePlayer(){
-  if(player.state === "hurt"){
-    player.hurtFlash--;
-    if(player.hurtFlash <= 0) player.state = "idle";
-    return;
-  }
-  if(player.state === "attack"){
-    player.attackTimer--;
-    if(player.attackTimer === player.attackHit){
-      // 攻击碰撞盒 + 特效
-      const atkBox = player.faceRight
-        ? {x:player.x + player.w, y:player.y + 4, w:38, h:36}
-        : {x:player.x - 38, y:player.y + 4, w:38, h:36};
-      attackEffect = {...atkBox, life:10};
-      for(let e of enemies){
-        if(rectOverlap(atkBox, e)){
-          e.hp -=12;
-          e.hurtTimer = 6;
-          damageTexts.push({x:e.x + e.w/2, y:e.y, v:-1.8, text:12});
-        }
+function resolveGround(ent){
+  ent.onGround = false;
+  for(let p of platforms){
+    if(rectOverlap(ent,p)){
+      if(ent.vy>0 && ent.y+ent.h - ent.vy <= p.y+4){
+        ent.y = p.y - ent.h;
+        ent.vy = 0;
+        ent.onGround = true;
       }
     }
-    if(player.attackTimer <= 0) player.state = "idle";
-    return;
   }
-  if(keys.attack){
-    player.state = "attack";
-    player.attackTimer = player.attackPre + player.attackHit + player.attackPost;
-    return;
-  }
+}
 
-  if(keys.left){ player.vx -=0.4; player.faceRight = false; }
-  if(keys.right){ player.vx +=0.4; player.faceRight = true; }
-  player.vx = Math.max(-player.speed, Math.min(player.speed, player.vx));
-  player.vx *= 0.88;
+function updatePlayer(){
+  player.knockbackX *= 0.82;
+  player.knockbackY *= 0.82;
+  let moveX = 0;
+  if(keys.left) moveX -= player.speed;
+  if(keys.right) moveX += player.speed;
+  player.vx = moveX + player.knockbackX;
+  if(moveX !== 0) player.facing = moveX>0 ? 1 : -1;
 
   if(keys.jump && player.onGround){
     player.vy = player.jumpPower;
     player.onGround = false;
   }
-  player.vy += 0.55;
+  player.vy += player.gravity;
   player.x += player.vx;
   player.y += player.vy;
+  resolveGround(player);
 
-  player.onGround = false;
-  for(let p of platforms){
-    if(rectOverlap(player, p)){
-      if(player.vy > 0){
-        player.y = p.y - player.h;
-        player.vy = 0;
-        player.onGround = true;
+  if(player.attacking){
+    player.atkTimer--;
+    if(player.atkTimer <= 0) player.attacking = false;
+  }
+  if(keys.attack && !player.attacking){
+    player.attacking = true;
+    player.atkTimer = 12;
+    player.atkBox.x = player.facing>0 ? player.x+player.w : player.x-38;
+    player.atkBox.y = player.y+4;
+    player.atkBox.w = 38; player.atkBox.h = 28;
+    for(let e of enemies){
+      if(rectOverlap(player.atkBox,e)){
+        const dmg = 18;
+        e.hp -= dmg;
+        e.knockbackX = player.facing * 5;
+        e.knockbackY = -3.5;
+        screenShake(6);
+        spawnDamageText(e.x + e.w/2, e.y, dmg);
       }
     }
   }
-  player.x = Math.max(0, Math.min(MAP_END_X, player.x));
+  if(player.hp <= 0) showPanel(losePanel);
 }
 
-// 怪物独立AI
-function updateEnemies(){
-  for(let i = enemies.length -1; i >=0; i--){
-    const e = enemies[i];
-    if(e.hurtTimer > 0){ e.hurtTimer--; continue; }
-    const dx = player.x - e.x;
-    const dist = Math.abs(dx);
-    if(dist < e.detectRange){
-      e.state = "chase";
-      e.vx = dx > 0 ? e.speed : -e.speed;
-    }else{
-      e.state = "patrol";
-      if(e.x <= e.patrolLeft) e.vx = e.speed;
-      else if(e.x >= e.patrolRight) e.vx = -e.speed;
-    }
-    e.x += e.vx;
-    if(dist < e.attackRange && e.atkCd <= 0){
-      if(rectOverlap(player, e)){
-        player.hp -= 6;
-        player.state = "hurt";
-        player.hurtFlash = 10;
+function updateEnemy(e){
+  const dx = player.x - e.x;
+  const dy = player.y - e.y;
+  const dist = Math.hypot(dx,dy);
+  e.knockbackX *= 0.82;
+  e.knockbackY *= 0.82;
+  e.vy += 0.45;
+
+  switch(e.state){
+    case ENEMY.PATROL:
+      e.x += e.patrolDir * 1.2;
+      if(e.x > e.patrolStart + e.patrolRange) e.patrolDir = -1;
+      if(e.x < e.patrolStart - e.patrolRange) e.patrolDir = 1;
+      if(dist < e.detectRange) e.state = ENEMY.ALERT;
+      break;
+    case ENEMY.ALERT:
+      if(dist < e.detectRange){
+        e.state = ENEMY.CHASE;
+      }else e.state = ENEMY.PATROL;
+      break;
+    case ENEMY.CHASE:
+      if(dist < e.attackRange) e.state = ENEMY.ATTACK;
+      else if(dist > e.detectRange * 1.6) e.state = ENEMY.LOST;
+      else e.x += Math.sign(dx)*2.2;
+      break;
+    case ENEMY.ATTACK:
+      e.attackCooldown--;
+      if(e.attackCooldown <= 0){
+        if(rectOverlap(player,e)){
+          const dmg = 12;
+          player.hp -= dmg;
+          player.knockbackX = Math.sign(player.x-e.x)*6;
+          player.knockbackY = -4;
+          screenShake(8);
+          spawnDamageText(player.x + player.w/2, player.y, dmg);
+        }
+        e.attackCooldown = 55;
       }
-      e.atkCd = 35;
-    }
-    if(e.atkCd > 0) e.atkCd--;
-    if(e.hp <= 0) enemies.splice(i,1);
+      if(dist > e.attackRange + 8) e.state = ENEMY.CHASE;
+      break;
+    case ENEMY.LOST:
+      e.x += Math.sign(e.patrolStart - e.x)*1.1;
+      if(Math.abs(e.x - e.patrolStart) < 12) e.state = ENEMY.PATROL;
+      break;
   }
+  e.x += e.knockbackX;
+  e.y += e.knockbackY;
+  resolveGround(e);
+  if(e.hp <= 0) e.dead = true;
 }
 
-function updateDamageText(){
-  for(let i = damageTexts.length -1; i >=0; i--){
-    const t = damageTexts[i];
-    t.y += t.v;
-    t.v += 0.04;
-    if(t.y < -30) damageTexts.splice(i,1);
-  }
+function checkWin(){
+  if(enemies.length && enemies.every(e=>e.dead)) showPanel(winPanel);
 }
 
-function updateEffect(){
-  if(attackEffect){
-    attackEffect.life--;
-    if(attackEffect.life <= 0) attackEffect = null;
-  }
-}
-
-// 摄像机跟随玩家
-function updateCamera(){
-  const targetCamX = player.x - canvas.width / 3;
-  camera.x += (targetCamX - camera.x) * 0.08;
-  camera.x = Math.max(0, Math.min(MAP_END_X - canvas.width, camera.x));
-}
-
-function renderCharacter(obj, color){
+function draw(){
+  const off = camera.getOffset();
+  ctx.fillStyle="#0c101c"; ctx.fillRect(0,0,canvas.width,canvas.height);
   ctx.save();
-  ctx.fillStyle = color;
-  // 头
-  ctx.beginPath();
-  ctx.arc(obj.x + obj.w/2, obj.y + 10, 10, 0, Math.PI*2);
-  ctx.fill();
-  // 躯干
-  ctx.fillRect(obj.x + 6, obj.y + 16, obj.w -12, 22);
-  // 腿
-  ctx.fillRect(obj.x + 6, obj.y + 38, 6, 10);
-  ctx.fillRect(obj.x + 16, obj.y + 38, 6, 10);
-  ctx.restore();
-}
+  ctx.translate(-off.x, -off.y);
 
-function render(){
-  ctx.fillStyle = "#070a14";
-  ctx.fillRect(0,0,canvas.width,canvas.height);
-  if(screenState !== "battle") return;
+  ctx.fillStyle="#384860";
+  for(let p of platforms) ctx.fillRect(p.x,p.y,p.w,p.h);
 
-  ctx.save();
-  ctx.translate(-camera.x, 0);
-
-  // 场景平台
-  ctx.fillStyle = "#223348";
-  for(let p of platforms){
-    ctx.fillRect(p.x, p.y, p.w, p.h);
-    ctx.strokeStyle = "#4488bb";
-    ctx.lineWidth = 1;
-    ctx.strokeRect(p.x, p.y, p.w, p.h);
+  ctx.fillStyle="#ff88bb";
+  ctx.fillRect(player.x,player.y,player.w,player.h);
+  if(player.attacking){
+    ctx.fillStyle="#fff";
+    ctx.fillRect(player.atkBox.x,player.atkBox.y,player.atkBox.w,player.atkBox.h);
   }
 
-  // 玩家
-  if(player.hurtFlash > 0 && player.hurtFlash % 3 < 1) ctx.globalAlpha = 0.35;
-  renderCharacter(player, "#ff77aa");
-  ctx.globalAlpha = 1;
-  // 玩家血条
-  ctx.fillStyle="#222";
-  ctx.fillRect(player.x, player.y -12, player.w, 4);
-  ctx.fillStyle="#ff77aa";
-  ctx.fillRect(player.x, player.y -12, player.w * (player.hp / player.maxHp), 4);
-
-  // 怪物
   for(let e of enemies){
-    const c = e.hurtTimer > 0 ? "#fff" : "#5588cc";
-    renderCharacter(e, c);
-    ctx.fillStyle="#222";
-    ctx.fillRect(e.x, e.y -10, e.w, 3);
-    ctx.fillStyle="#44aaff";
-    ctx.fillRect(e.x, e.y -10, e.w * (e.hp / e.maxHp), 3);
+    if(e.dead) continue;
+    ctx.fillStyle="#88aaff";
+    ctx.fillRect(e.x,e.y,e.w,e.h);
   }
-
-  // 攻击闪光特效
-  if(attackEffect){
-    ctx.fillStyle = "rgba(255,220,100,0.75)";
-    ctx.fillRect(attackEffect.x, attackEffect.y, attackEffect.w, attackEffect.h);
-  }
-
-  // 伤害文字
-  ctx.fillStyle = "#ffdd55";
-  ctx.font = "bold 15px sans-serif";
-  damageTexts.forEach(t=>ctx.fillText(t.text, t.x, t.y));
-
   ctx.restore();
+
+  ctx.fillStyle="#333"; ctx.fillRect(10,10,104,12);
+  ctx.fillStyle="#ff5577"; ctx.fillRect(12,12,player.hp,8);
 }
 
-// 输入绑定
-function bindInput(){
-  const btnL = document.getElementById("btnL");
-  const btnR = document.getElementById("btnR");
-  const btnJ = document.getElementById("btnJ");
-  const btnA = document.getElementById("btnA");
-
-  btnL.ontouchstart = ()=>keys.left=true; btnL.ontouchend = ()=>keys.left=false;
-  btnR.ontouchstart = ()=>keys.right=true; btnR.ontouchend = ()=>keys.right=false;
-  btnJ.ontouchstart = ()=>keys.jump=true; btnJ.ontouchend = ()=>keys.jump=false;
-  btnA.ontouchstart = ()=>keys.attack=true; btnA.ontouchend = ()=>keys.attack=false;
-
-  window.onkeydown = e=>{
-    if(e.key === "a" || e.key === "ArrowLeft") keys.left = true;
-    if(e.key === "d" || e.key === "ArrowRight") keys.right = true;
-    if(e.key === " ") keys.jump = true;
-    if(e.key === "j") keys.attack = true;
-  };
-  window.onkeyup = e=>{
-    if(e.key === "a" || e.key === "ArrowLeft") keys.left = false;
-    if(e.key === "d" || e.key === "ArrowRight") keys.right = false;
-    if(e.key === " ") keys.jump = false;
-    if(e.key === "j") keys.attack = false;
-  };
+function gameLoop(){
+  if(!homeUI.style.display && !levelPanel.style.display && !winPanel.style.display && !losePanel.style.display){
+    updatePlayer();
+    for(let e of enemies) if(!e.dead) updateEnemy(e);
+    enemies = enemies.filter(e=>!e.dead);
+    checkWin();
+    camera.follow(player);
+    camera.update();
+  }
+  draw();
+  requestAnimationFrame(gameLoop);
 }
-bindInput();
-
-// 界面切换
-startBtn.onclick = ()=>{
-  screenState = "battle";
-  homeUI.style.display = "none";
-  levelPanel.style.display = "none";
-  initBattle();
-};
-selectLevelBtn.onclick = ()=>{
-  screenState = "levelSelect";
-  homeUI.style.display = "none";
-  levelPanel.style.display = "flex";
-};
-backHomeBtn.onclick = ()=>{
-  screenState = "home";
-  levelPanel.style.display = "none";
-  homeUI.style.display = "flex";
-};
-
-function updateGame(){
-  if(screenState !== "battle") return;
-  updatePlayer();
-  updateEnemies();
-  updateDamageText();
-  updateEffect();
-  updateCamera();
-}
-
-function loop(){
-  updateGame();
-  render();
-  requestAnimationFrame(loop);
-}
-loop();
+gameLoop();
 </script>
 </body>
 </html>
