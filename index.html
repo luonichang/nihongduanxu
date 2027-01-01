@@ -2,850 +2,637 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>霓虹断序</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-html,body{width:100%;height:100%;overflow:hidden;background:#050710}
-#wrap{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
-#gameCanvas{background:#0c101c}
-.ctrl{
-  position:absolute;
-  bottom:16px;
-  width:94%;
-  left:3%;
-  display:flex;
-  justify-content:space-between;
-  align-items:flex-end;
-  pointer-events:none;
-}
-.ctrl-group{
-  display:flex;
-  gap:12px;
-  pointer-events:auto;
-}
-.ctrl-btn{
-  width:72px;height:72px;
-  background:rgba(120,180,255,0.12);
-  border:1px solid rgba(120,180,255,0.35);
-  border-radius:50%;
-  color:#8cf;
-  font-size:20px;
-  display:flex;align-items:center;justify-content:center;
-  user-select:none;
-  -webkit-tap-highlight-color:transparent;
-}
-.ctrl-btn.active{
-  background:rgba(120,180,255,0.45);
-  border-color:#8cf;
-  transform:scale(0.95);
-}
-.ctrl-btn.locked{
-  background:rgba(60,60,60,0.25);
-  border:1px solid rgba(100,100,100,0.3);
-  color:#555;
-  pointer-events:none;
-}
-#fullBtn{position:absolute;top:10px;right:10px;padding:6px 12px;background:rgba(120,180,255,0.18);border:1px solid rgba(120,180,255,0.4);color:#b8d8ff;border-radius:6px;z-index:5}
-#pauseBtn{position:absolute;top:10px;right:90px;padding:6px 12px;background:rgba(255,200,80,0.22);border:1px solid rgba(255,200,80,0.5);color:#ffe8aa;border-radius:6px;z-index:5}
-#backInGame{position:absolute;top:10px;left:10px;padding:6px 12px;background:rgba(255,120,150,0.22);border:1px solid rgba(255,120,150,0.5);color:#ffb8cc;border-radius:6px;z-index:5}
-.ui-panel{position:absolute;inset:0;background:rgba(5,7,16,0.96);z-index:10;display:none;flex-direction:column;align-items:center;justify-content:center;gap:20px;color:#fff}
-.ui-panel h2{font-size:26px}
-.homeBtn{padding:12px 28px;font-size:20px;border:none;border-radius:8px;background:#ff6699;color:#fff;cursor:pointer}
-.pause-btn{padding:10px 24px;font-size:18px;border:none;border-radius:8px;background:#4488ff;color:#fff;cursor:pointer}
-.level-item{padding:10px 22px;font-size:18px;border-radius:8px;background:#223355;color:#fff;cursor:pointer}
-.level-item.locked{background:#222;color:#666;cursor:not-allowed}
-.reward-text{color:#8cf;font-size:18px;white-space:pre-line}
-.damage-number{
-  position:absolute;
-  color:#ffdd66;
-  font-weight:bold;
-  text-shadow:0 0 6px #ff8822;
-  pointer-events:none;
-  font-size:20px;
-}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#050710;font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;color:#eaf6ff}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+#wrap{position:fixed;inset:0;overflow:hidden;background:#050710}
+#gameCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.ui-panel{position:absolute;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:22px;text-align:center;background:radial-gradient(circle at 50% 30%,rgba(42,26,82,.96),rgba(5,7,16,.99) 72%)}
+.ui-panel h1{font-size:clamp(36px,8vw,62px);letter-spacing:7px;color:#ff88bb;text-shadow:0 0 24px rgba(255,68,136,.85)}
+.ui-panel h2{font-size:27px;color:#ffb8d0}
+.subtitle{font-size:13px;line-height:1.75;color:#a9bdd8;max-width:580px}
+.homeBtn{min-width:210px;padding:12px 26px;font-size:18px;border-radius:10px;border:1px solid rgba(255,136,187,.7);background:linear-gradient(135deg,#ff4f91,#8f49ff);box-shadow:0 0 22px rgba(255,79,145,.28)}
+.homeBtn:active{transform:scale(.96)}
+.homeBtn.secondary{background:rgba(80,140,220,.13);border-color:rgba(120,190,255,.45);box-shadow:none;color:#bfe3ff}
+.level-item{min-width:260px;padding:11px 18px;font-size:17px;border-radius:10px;border:1px solid rgba(120,210,255,.4);background:rgba(32,62,104,.65);color:#d8f2ff}
+.level-item.locked{opacity:.42;border-color:#556;background:#222}
+.level-item small{display:block;font-size:12px;color:#9eb6d6;margin-top:3px}
+.reward-text{max-width:500px;padding:13px 18px;border-radius:12px;background:rgba(80,180,255,.1);border:1px solid rgba(120,220,255,.25);color:#9df3ff;font-size:16px;line-height:1.8;white-space:pre-line}
+.top-btn{position:absolute;top:max(10px,env(safe-area-inset-top));z-index:12;padding:8px 12px;border-radius:8px;border:1px solid rgba(120,190,255,.45);background:rgba(12,22,42,.86);font-size:14px;display:none}
+#backInGame{left:max(10px,env(safe-area-inset-left));border-color:rgba(255,120,150,.55);color:#ffc2d2}
+#pauseBtn{left:50%;transform:translateX(-50%);border-color:rgba(255,210,100,.6);color:#ffe6a6}
+#fullBtn{right:max(10px,env(safe-area-inset-right));color:#c6e6ff}
+body.playing .top-btn{display:block}
+.ctrl{display:none;position:absolute;inset:0;z-index:11;pointer-events:none}
+body.playing .ctrl{display:block}
+.left-pad{position:absolute;left:max(14px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));display:flex;gap:clamp(9px,2.5vw,14px);pointer-events:none}
+.right-pad{--ab:clamp(58px,13.5vw,74px);position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));width:calc(var(--ab)*2 + 8px);height:calc(var(--ab)*2 + 22px);pointer-events:none}
+.ctrl-btn{position:relative;width:clamp(50px,13.5vw,66px);height:clamp(50px,13.5vw,66px);border-radius:50%;border:1px solid rgba(120,210,255,.5);background:rgba(24,50,86,.68);color:#bceaff;font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 14px rgba(80,200,255,.12),0 4px 14px rgba(0,0,0,.28);touch-action:none;pointer-events:auto;transition:transform .06s,background .06s}
+.ctrl-btn.active{background:rgba(70,210,255,.48);border-color:#e0f8ff;color:#fff;transform:scale(.92);box-shadow:0 0 20px rgba(70,220,255,.65)}
+#jumpBtn{position:absolute;left:0;bottom:0;width:calc(var(--ab)*.88);height:calc(var(--ab)*.88)}
+#attackBtn{position:absolute;right:0;bottom:0;width:var(--ab);height:var(--ab);border-color:rgba(255,120,175,.7);color:#ffc3da;font-size:21px}
+#attackBtn.active{background:rgba(255,80,145,.55);box-shadow:0 0 22px rgba(255,80,145,.7)}
+#skillBtn{position:absolute;right:calc(var(--ab)*.09);bottom:calc(var(--ab) + 14px);width:calc(var(--ab)*.82);height:calc(var(--ab)*.82);flex-direction:column;border-color:rgba(90,245,255,.8);background:rgba(20,80,105,.72);color:#8ffaff;overflow:hidden;box-shadow:0 0 18px rgba(70,240,255,.22)}
+#skillBtn .skill-icon{font-size:19px;line-height:18px}
+#skillBtn .skill-label{font-size:11px;line-height:14px}
+#skillCdMask{position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(3,10,22,.72);pointer-events:none}
+#skillCd{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:15px;color:#fff;text-shadow:0 0 6px #000;pointer-events:none}
+#toast{position:absolute;left:50%;top:102px;transform:translateX(-50%);z-index:30;padding:8px 14px;border-radius:18px;background:rgba(10,20,36,.92);border:1px solid rgba(120,200,255,.35);font-size:12px;opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap}
+#toast.show{opacity:1}
 </style>
 </head>
 <body>
 <div id="wrap">
-  <div id="homeUI" class="ui-panel">
-    <h1 style="font-size:36px;color:#ff88bb;text-shadow:0 0 12px #ff4488">霓虹断序</h1>
-    <button class="homeBtn" id="startBtn">快速开始（关卡1）</button>
-    <button class="homeBtn" id="levelBtn">选择关卡</button>
-    <button class="homeBtn" id="homeFullBtn">全屏</button>
+  <canvas id="gameCanvas"></canvas>
+
+  <div id="homeUI" class="ui-panel" style="display:flex">
+    <h1>霓虹断序</h1>
+    <p class="subtitle">2077 · AI 机器人觉醒，准备接管地球。<br>穿越霓虹断层，清理各区域守卫，开启终点传送门。</p>
+    <button class="homeBtn" id="startBtn">继续闯关</button>
+    <button class="homeBtn secondary" id="levelBtn">选择关卡</button>
+    <button class="homeBtn secondary" id="homeFullBtn" style="min-width:180px;padding:10px 22px;font-size:15px">⛶ 全屏</button>
+    <p class="subtitle" style="font-size:12px">手机：左下移动；右侧【跳】【攻】，解锁后正上方出现【脉冲】<br>电脑：A D 移动、W/空格跳跃、J 普攻、E 释放 EMP</p>
   </div>
 
   <div id="levelPanel" class="ui-panel">
     <h2>选择关卡</h2>
-    <div id="levelList" style="display:flex;flex-direction:column;gap:12px;"></div>
+    <div id="levelList" style="display:flex;flex-direction:column;gap:9px"></div>
+<button class="homeBtn secondary" id="resetSaveBtn" style="min-width:180px;font-size:14px;padding:9px 18px">重置本地存档</button>
     <button class="homeBtn" id="backLevel">返回主页</button>
-  </div>
-
-  <div id="rewardPanel" class="ui-panel">
-    <h2>🎉 关卡胜利！</h2>
-    <div class="reward-text" id="rewardInfo"></div>
-    <button class="homeBtn" id="rewardNext">下一关</button>
-    <button class="homeBtn" id="rewardHome">返回主页</button>
   </div>
 
   <div id="pausePanel" class="ui-panel">
     <h2>⏸ 游戏暂停</h2>
-    <button class="pause-btn" id="resumeBtn">继续游戏</button>
-    <button class="pause-btn" id="pauseRestart">重新挑战</button>
-    <button class="pause-btn" id="pauseHome">返回主页</button>
+    <button class="homeBtn" id="resumeBtn">继续游戏</button>
+    <button class="homeBtn secondary" id="pauseRestart">重新挑战</button>
+    <button class="homeBtn secondary" id="pauseHome">返回主页</button>
+  </div>
+
+  <div id="rewardPanel" class="ui-panel">
+    <h2 id="rewardTitle">🎉 关卡胜利！</h2>
+    <div class="reward-text" id="rewardInfo"></div>
+    <button class="homeBtn" id="rewardNext">进入下一关</button>
+    <button class="homeBtn secondary" id="rewardHome">返回主页</button>
   </div>
 
   <div id="losePanel" class="ui-panel">
     <h2>💀 任务失败</h2>
-    <button class="homeBtn" id="loseRestart">重新挑战</button>
-    <button class="homeBtn" id="loseHome">返回主页</button>
+    <p class="subtitle" id="loseReason">信号中断。观察敌人攻击前摇，闪避后再反击。</p>
+    <button class="homeBtn" id="loseRestart">重新挑战本关</button>
+    <button class="homeBtn secondary" id="checkpointBtn" style="display:none">从检查点复活</button>
+<button class="homeBtn secondary" id="loseHome">返回主页</button>
   </div>
 
-  <button id="backInGame">返回主页</button>
-  <button id="pauseBtn">暂停</button>
-  <button id="fullBtn">全屏</button>
-  <canvas id="gameCanvas"></canvas>
-  <div id="damageContainer"></div>
+  <button id="backInGame" class="top-btn">← 返回主页</button>
+  <button id="pauseBtn" class="top-btn">⏸ 暂停</button>
+  <button id="fullBtn" class="top-btn">全屏</button>
+  <div id="toast"></div>
+
   <div class="ctrl">
-    <div class="ctrl-group">
+    <div class="left-pad">
       <div class="ctrl-btn" data-key="left">←</div>
       <div class="ctrl-btn" data-key="right">→</div>
     </div>
-    <div class="ctrl-group">
-      <div class="ctrl-btn" id="dashBtn" data-key="dash">冲</div>
-      <div class="ctrl-btn" data-key="jump">跳</div>
-      <div class="ctrl-btn" data-key="attack">攻</div>
+    <div class="right-pad">
+      <div class="ctrl-btn" id="jumpBtn" data-key="jump">跳</div>
+      <div class="ctrl-btn" id="attackBtn" data-key="attack">攻</div>
+      <div class="ctrl-btn" id="skillBtn" data-key="skill" style="display:none">
+        <span class="skill-icon">⚡</span><span class="skill-label">脉冲</span>
+        <div id="skillCdMask"></div><div id="skillCd"></div>
+      </div>
     </div>
   </div>
 </div>
+
 <script>
-const canvas = document.getElementById("gameCanvas");
-const ctx = canvas.getContext("2d");
-const damageContainer = document.getElementById("damageContainer");
-const dashBtn = document.getElementById("dashBtn");
-
-const GameState = {
-  HOME:"home",
-  LEVEL:"level",
-  PLAYING:"playing",
-  PAUSED:"paused",
-  REWARD:"reward",
-  LOSE:"lose"
-};
-let gameState = GameState.HOME;
-let currentLevelIndex = 0;
-
-const defaultSave = {
-  maxHpBonus:0,
-  atkBonus:0,
-  unlockedLevel:0,
-  hasDash:false,
-  levelRewarded:[]
-};
-let playerSave;
-try{
-  const raw = localStorage.getItem("neonBreakSave");
-  playerSave = raw ? JSON.parse(raw) : {...defaultSave};
-}catch(e){
-  playerSave = {...defaultSave};
-}
-function saveWrite(){
-  localStorage.setItem("neonBreakSave", JSON.stringify(playerSave));
-}
-
-const LEVELS = [
-  {
-    name:"关卡一 · 苏醒",
-    platforms:[
-      {x:0,y:420,w:1200,h:24},
-      {x:260,y:340,w:140,h:16},
-      {x:520,y:270,w:130,h:16},
-      {x:760,y:350,w:150,h:16}
-    ],
-    enemies:[
-      {type:"normal",x:320,y:388},
-      {type:"normal",x:600,y:238},
-      {type:"normal",x:820,y:318}
-    ],
-    reward:{maxHpBonus:10,atkBonus:3,skill:null}
-  },
-  {
-    name:"关卡二 · 突袭",
-    platforms:[
-      {x:0,y:420,w:1200,h:24},
-      {x:220,y:330,w:120,h:16},
-      {x:480,y:260,w:140,h:16},
-      {x:700,y:340,w:180,h:16}
-    ],
-    enemies:[
-      {type:"normal",x:260,y:388},
-      {type:"dashEnemy",x:550,y:228},
-      {type:"normal",x:800,y:308}
-    ],
-    reward:{maxHpBonus:12,atkBonus:4,skill:"dash"}
-  },
-  {
-    name:"关卡三 · 奔袭",
-    platforms:[
-      {x:0,y:420,w:1400,h:24},
-      {x:180,y:350,w:100,h:16},
-      {x:400,y:290,w:120,h:16},
-      {x:620,y:330,w:110,h:16},
-      {x:850,y:260,w:160,h:16}
-    ],
-    enemies:[
-      {type:"dashEnemy",x:220,y:388},
-      {type:"normal",x:440,y:248},
-      {type:"dashEnemy",x:700,y:288},
-      {type:"normal",x:900,y:228}
-    ],
-    reward:{maxHpBonus:15,atkBonus:5,skill:null}
-  }
-];
-
-const BALANCE = {
-  playerBaseMaxHp:100,
-  playerBaseAtk:25,
-  playerSpeed:4,
-  jumpPower:-13,
-  gravity:0.45,
-  playerInvincibleTime:900,
-
-  dashCostTime:450,
-  dashPower:11,
-  dashInvincibleTime:180,
-
-  enemyHp:60,
-  enemyAtk:15,
-  enemySpeed:1.8,
-  enemyDetectRange:130,
-  enemyAttackRange:42,
-  enemyPatrolRange:90,
-
-  dashEnemyHp:70,
-  dashEnemyAtk:18,
-  dashEnemyChargeSpeed:4.2
-};
-
-function bezierEase(t){
-  return t<0.5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2;
-}
-
-const camera = {
-  x:0,y:0,targetX:0,targetY:0,shakeX:0,shakeY:0,shakeTime:0,
-  follow(target){
-    this.targetX = target.x - canvas.width/2;
-    this.targetY = target.y - canvas.height/2;
-  },
-  update(){
-    const easeSpeed = 0.06;
-    const dx = this.targetX - this.x;
-    const dy = this.targetY - this.y;
-    const t = Math.min(1, easeSpeed * Math.hypot(dx, dy));
-    const p = bezierEase(t);
-    this.x += dx * p;
-    this.y += dy * p;
-    if(this.shakeTime>0){
-      this.shakeX = (Math.random()-0.5)*this.shakeTime;
-      this.shakeY = (Math.random()-0.5)*this.shakeTime;
-      this.shakeTime *= 0.9;
-    }else this.shakeX=this.shakeY=0;
-  },
-  getOffset(){return {x:this.x+this.shakeX,y:this.y+this.shakeY}}
-};
-function screenShake(amt){camera.shakeTime = amt;}
-
-let slashParticles = [];
-let dashTrail = [];
-function spawnSlashParticles(x,y){
-  for(let i=0;i<8;i++){
-    slashParticles.push({
-      x:x,y:y,
-      vx:(Math.random()-0.5)*6,
-      vy:(Math.random()-0.5)*6,
-      life:25,
-      color:Math.random()>0.5?"#ff88bb":"#88ddff"
-    })
-  }
-}
-function pushDashTrail(px,py){
-  dashTrail.push({x:px,y:py,life:14});
-}
-function updateParticles(){
-  for(let p of slashParticles){
-    p.x+=p.vx; p.y+=p.vy;
-    p.life--;
-  }
-  slashParticles = slashParticles.filter(p=>p.life>0);
-  for(let t of dashTrail){ t.life--; }
-  dashTrail = dashTrail.filter(t=>t.life>0);
-}
-function drawParticles(offset){
-  for(let p of slashParticles){
-    ctx.fillStyle=p.color;
-    ctx.globalAlpha = p.life/25;
-    ctx.fillRect(p.x-offset.x, p.y-offset.y,4,4);
-  }
-  for(let t of dashTrail){
-    ctx.fillStyle="#66aaff";
-    ctx.globalAlpha = t.life/14*0.4;
-    ctx.fillRect(t.x-offset.x, t.y-offset.y,6,6);
-  }
-  ctx.globalAlpha=1;
-}
-
-const homeUI = document.getElementById("homeUI");
-const levelPanel = document.getElementById("levelPanel");
-const rewardPanel = document.getElementById("rewardPanel");
-const pausePanel = document.getElementById("pausePanel");
-const losePanel = document.getElementById("losePanel");
-const backInGame = document.getElementById("backInGame");
-const pauseBtn = document.getElementById("pauseBtn");
-const levelList = document.getElementById("levelList");
-const homeFullBtn = document.getElementById("homeFullBtn");
-
-function hideAllPanels(){
-  homeUI.style.display="none";
-  levelPanel.style.display="none";
-  rewardPanel.style.display="none";
-  pausePanel.style.display="none";
-  losePanel.style.display="none";
-}
-function setPanel(panelEl){
-  hideAllPanels();
-  if(panelEl) panelEl.style.display="flex";
-}
-
-function renderLevelList(){
-  levelList.innerHTML="";
-  LEVELS.forEach((lv,idx)=>{
-    const div = document.createElement("button");
-    div.className = "level-item"+(idx>playerSave.unlockedLevel?" locked":"");
-    div.textContent = lv.name;
-    div.onclick = ()=>{
-      if(idx<=playerSave.unlockedLevel){
-        currentLevelIndex = idx;
-        startLevel(currentLevelIndex);
-      }
-    };
-    levelList.appendChild(div);
-  })
-}
-
-function updateDashButtonState(){
-  if(playerSave.hasDash){
-    dashBtn.classList.remove("locked");
-  }else{
-    dashBtn.classList.add("locked");
-  }
-}
+const canvas=document.getElementById("gameCanvas");
+const ctx=canvas.getContext("2d");
+const homeUI=document.getElementById("homeUI"),levelPanel=document.getElementById("levelPanel"),pausePanel=document.getElementById("pausePanel"),rewardPanel=document.getElementById("rewardPanel"),losePanel=document.getElementById("losePanel"),toast=document.getElementById("toast");
+const skillBtn=document.getElementById("skillBtn"),skillCd=document.getElementById("skillCd"),skillCdMask=document.getElementById("skillCdMask");
+const SAVE_KEY="neonBreakSave",FIXED_DT=1/60;
+let viewW=window.innerWidth,viewH=window.innerHeight,levelWidth=2600;
 
 function resize(){
-  const w = Math.min(window.innerWidth,900);
-  const h = Math.min(window.innerHeight,500);
-  canvas.width = w; canvas.height = h;
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  viewW=window.innerWidth;viewH=window.innerHeight;
+  canvas.width=Math.round(viewW*dpr);canvas.height=Math.round(viewH*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
 }
 resize();
 window.addEventListener("resize",resize);
+window.addEventListener("orientationchange",()=>setTimeout(resize,120));
+function showToast(text){toast.textContent=text;toast.classList.add("show");clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>toast.classList.remove("show"),1700);}
 
-const keys = {left:false,right:false,jump:false,attack:false,dash:false};
-const btnList = document.querySelectorAll(".ctrl-btn");
-btnList.forEach(btn=>{
-  const keyName = btn.dataset.key;
-  const set = (val)=>{
-    if(keyName === "dash" && !playerSave.hasDash) return;
-    keys[keyName] = val;
-    btn.classList.toggle("active", val);
+const GameState={HOME:"home",LEVEL:"level",PLAYING:"playing",PAUSED:"paused",REWARD:"reward",LOSE:"lose"};
+let gameState=GameState.HOME,currentLevelIndex=0,checkpointActive=false;
+
+const LEVELS=[
+  {
+id:"lv1",name:"关卡一 · 苏醒街区",width:2600,killY:600,
+    playerSpawn:{x:80,groundY:420},checkpoint:{x:1360,groundY:420},portal:{x:2505,groundY:420},
+    platforms:[
+      {x:0,y:420,w:620,h:120},{x:700,y:420,w:560,h:120},{x:1330,y:420,w:620,h:120},{x:2030,y:420,w:570,h:120},
+      {x:180,y:335,w:150,h:14},{x:390,y:265,w:150,h:14},{x:760,y:335,w:150,h:14},{x:980,y:260,w:150,h:14},
+      {x:1400,y:335,w:150,h:14},{x:1630,y:270,w:150,h:14},{x:2080,y:340,w:150,h:14},{x:2300,y:275,w:150,h:14}
+    ],
+    enemies:[
+      {type:"normal",x:340,groundY:420},{type:"normal",x:450,groundY:265},{type:"normal",x:810,groundY:420},
+      {type:"normal",x:825,groundY:335},{type:"normal",x:1470,groundY:335},{type:"normal",x:2180,groundY:420}
+    ],
+    hpMul:1,atkMul:1,reward:{maxHpBonus:10,atkBonus:4,skill:"emp"}
+  },
+  {
+    id:"lv2",name:"关卡二 · 裂隙高架",width:3400,killY:600,
+    playerSpawn:{x:80,groundY:420},checkpoint:{x:1580,groundY:420},portal:{x:3305,groundY:420},
+    platforms:[
+      {x:0,y:420,w:680,h:120},{x:770,y:420,w:680,h:120},{x:1550,y:420,w:670,h:120},{x:2310,y:420,w:590,h:120},{x:2980,y:420,w:420,h:120},
+{x:190,y:335,w:150,h:14},{x:410,y:255,w:140,h:14},{x:840,y:340,w:150,h:14},{x:1070,y:265,w:160,h:14},
+      {x:1610,y:330,w:150,h:14},{x:1850,y:245,w:160,h:14},{x:2360,y:335,w:150,h:14},{x:2600,y:255,w:160,h:14},{x:3030,y:335,w:140,h:14}
+    ],
+    enemies:[
+      {type:"normal",x:350,groundY:420},{type:"normal",x:470,groundY:255},{type:"dashEnemy",x:900,groundY:420},
+      {type:"normal",x:1140,groundY:265},{type:"dashEnemy",x:1260,groundY:420},{type:"normal",x:1670,groundY:330},
+      {type:"dashEnemy",x:1910,groundY:245},{type:"normal",x:2670,groundY:255},{type:"dashEnemy",x:2780,groundY:420}
+    ],
+    hpMul:1.12,atkMul:1.08,reward:{maxHpBonus:12,atkBonus:4,skill:null}
+  },
+  {
+    id:"lv3",name:"关卡三 · 数据深渊",width:4200,killY:610,
+    playerSpawn:{x:80,groundY:420},checkpoint:{x:2140,groundY:420},portal:{x:4105,groundY:420},
+    platforms:[
+      {x:0,y:420,w:660,h:120},{x:760,y:420,w:720,h:120},{x:1580,y:420,w:650,h:120},{x:2330,y:420,w:760,h:120},{x:3190,y:420,w:440,h:120},{x:3710,y:420,w:490,h:120},
+{x:180,y:330,w:140,h:14},{x:410,y:240,w:140,h:14},{x:830,y:340,w:150,h:14},{x:1080,y:250,w:170,h:14},
+      {x:1630,y:330,w:150,h:14},{x:1870,y:240,w:150,h:14},{x:2390,y:340,w:150,h:14},{x:2650,y:255,w:160,h:14},
+      {x:2850,y:335,w:140,h:14},{x:3240,y:330,w:150,h:14},{x:3490,y:245,w:140,h:14},{x:3760,y:340,w:140,h:14}
+    ],
+    enemies:[
+      {type:"normal",x:350,groundY:420},{type:"rangedEnemy",x:460,groundY:240},{type:"dashEnemy",x:880,groundY:420},
+      {type:"normal",x:1150,groundY:250},{type:"rangedEnemy",x:1340,groundY:420},{type:"dashEnemy",x:1710,groundY:420},
+      {type:"normal",x:1930,groundY:240},{type:"dashEnemy",x:2470,groundY:420},{type:"rangedEnemy",x:2720,groundY:255},
+      {type:"normal",x:2920,groundY:335},{type:"dashEnemy",x:3360,groundY:420},{type:"rangedEnemy",x:3540,groundY:245},
+      {type:"dashEnemy",x:3880,groundY:420}
+    ],
+    hpMul:1.25,atkMul:1.15,reward:{maxHpBonus:15,atkBonus:5,skill:null}
+  },
+  {
+    id:"lv4",name:"关卡四 · 主脑核心",width:4800,killY:610,
+playerSpawn:{x:80,groundY:420},checkpoint:{x:2450,groundY:420},portal:{x:4705,groundY:420},
+    platforms:[
+      {x:0,y:420,w:650,h:120},{x:750,y:420,w:700,h:120},{x:1550,y:420,w:720,h:120},{x:2370,y:420,w:680,h:120},
+      {x:3150,y:420,w:680,h:120},{x:3930,y:420,w:870,h:120},
+      {x:170,y:335,w:140,h:14},{x:390,y:245,w:150,h:14},{x:820,y:335,w:150,h:14},{x:1060,y:240,w:160,h:14},
+      {x:1610,y:340,w:150,h:14},{x:1870,y:250,w:160,h:14},{x:2440,y:335,w:150,h:14},{x:2690,y:240,w:150,h:14},
+      {x:3210,y:340,w:150,h:14},{x:3470,y:250,w:160,h:14},{x:4000,y:335,w:150,h:14},{x:4280,y:240,w:160,h:14}
+    ],
+    enemies:[
+      {type:"normal",x:340,groundY:420},{type:"dashEnemy",x:520,groundY:420},{type:"rangedEnemy",x:450,groundY:245},
+      {type:"dashEnemy",x:900,groundY:420},{type:"rangedEnemy",x:1130,groundY:240},{type:"normal",x:1340,groundY:420},
+      {type:"dashEnemy",x:1690,groundY:420},{type:"normal",x:1940,groundY:250},{type:"rangedEnemy",x:2140,groundY:420},
+      {type:"dashEnemy",x:2500,groundY:420},{type:"rangedEnemy",x:2750,groundY:240},{type:"normal",x:2970,groundY:420},
+{type:"dashEnemy",x:3330,groundY:420},{type:"rangedEnemy",x:3540,groundY:250},{type:"dashEnemy",x:3750,groundY:420},
+      {type:"rangedEnemy",x:4350,groundY:240},{type:"dashEnemy",x:4480,groundY:420}
+    ],
+    hpMul:1.4,atkMul:1.22,reward:{maxHpBonus:20,atkBonus:6,skill:null}
   }
-  btn.addEventListener("pointerdown",e=>{e.preventDefault();set(true);})
-  btn.addEventListener("pointerup",()=>set(false))
-  btn.addEventListener("pointerleave",()=>set(false))
-})
+];
 
+const defaultSave={maxHpBonus:0,atkBonus:0,unlockedLevel:0,hasEmp:false,completedLevels:[]};
+function loadSave(){
+  try{
+    const raw=JSON.parse(localStorage.getItem(SAVE_KEY)||"null");
+    if(!raw||typeof raw!=="object")return {...defaultSave,completedLevels:[]};
+    const completed=Array.isArray(raw.completedLevels)?raw.completedLevels.filter(id=>LEVELS.some(l=>l.id===id)):[];
+    return {
+      maxHpBonus:Math.max(0,Number(raw.maxHpBonus)||0),atkBonus:Math.max(0,Number(raw.atkBonus)||0),
+      unlockedLevel:Math.max(0,Math.min(LEVELS.length-1,Math.floor(Number(raw.unlockedLevel)||0))),
+      hasEmp:raw.hasEmp===true||completed.includes("lv1"),completedLevels:completed
+    };
+  }catch(_){return {...defaultSave,completedLevels:[]};}
+}
+let playerSave=loadSave();
+function saveWrite(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(playerSave));}catch(_){} }
+
+const BALANCE={
+  playerBaseMaxHp:100,playerBaseAtk:26,playerSpeed:4.5,jumpPower:-12.6,gravity:.52,playerInvincibleTime:.9,
+  attackDuration:.24,attackCooldown:.28,attackDamageRange:80,
+  empCooldown:5,empRadius:185,empDamageMul:1.25,empStunTime:1.8,
+  enemyHp:52,enemyAtk:10,enemySpeed:1.65,enemyDetectRange:185,
+  dashEnemyHp:68,dashEnemyAtk:14,dashEnemySpeed:1.8,rangedEnemyHp:46,rangedEnemyAtk:11,rangedEnemySpeed:1.25
+};
+
+// ==================== 输入 ====================
+const keys={left:false,right:false,jump:false,attack:false};
+let jumpPressed=false,attackPressed=false,empPressed=false;
+const keyPointers={left:new Set(),right:new Set(),jump:new Set(),attack:new Set(),skill:new Set()},pointerMap={};
+function clearInput(){
+  for(const k in keys)keys[k]=false;for(const k in keyPointers)keyPointers[k].clear();for(const id in pointerMap)delete pointerMap[id];
+  jumpPressed=false;attackPressed=false;empPressed=false;
+document.querySelectorAll(".ctrl-btn.active").forEach(b=>b.classList.remove("active"));
+}
+function syncButton(btn,key){const pressed=key==="skill"?keyPointers.skill.size>0:keys[key];btn.classList.toggle("active",pressed);}
+document.querySelectorAll(".ctrl-btn").forEach(btn=>{
+  const key=btn.dataset.key;
+  btn.addEventListener("pointerdown",e=>{
+    if(gameState!==GameState.PLAYING)return;e.preventDefault();
+    try{btn.setPointerCapture(e.pointerId);}catch(_){}
+    pointerMap[e.pointerId]={btn,key};keyPointers[key].add(e.pointerId);
+    if(key==="jump")jumpPressed=true;if(key==="attack")attackPressed=true;if(key==="skill")empPressed=true;
+    syncButton(btn,key);
+  });
+  const release=e=>{const info=pointerMap[e.pointerId];if(!info)return;keyPointers[info.key].delete(e.pointerId);delete pointerMap[e.pointerId];syncButton(info.btn,info.key);};
+  btn.addEventListener("pointerup",release);btn.addEventListener("pointercancel",release);btn.addEventListener("lostpointercapture",release);btn.addEventListener("contextmenu",e=>e.preventDefault());
+});
 window.addEventListener("keydown",e=>{
-  if(e.key.toLowerCase()==="p"){
-    if(gameState===GameState.PLAYING){
-      gameState=GameState.PAUSED;
-      setPanel(pausePanel);
-    }else if(gameState===GameState.PAUSED){
-      gameState=GameState.PLAYING;
-      hideAllPanels();
-    }
-  }
-  if(e.key==="Shift" && playerSave.hasDash && gameState===GameState.PLAYING){
-    keys.dash=true;
-  }
-})
+  if(["ArrowLeft","ArrowRight","ArrowUp","Space"].includes(e.code))e.preventDefault();
+  if(e.code==="KeyA"||e.code==="ArrowLeft")keys.left=true;
+  if(e.code==="KeyD"||e.code==="ArrowRight")keys.right=true;
+  if(e.code==="KeyW"||e.code==="ArrowUp"||e.code==="Space"){if(!keys.jump&&!e.repeat)jumpPressed=true;keys.jump=true;}
+  if(e.code==="KeyJ"||e.code==="KeyK"){if(!keys.attack)attackPressed=true;keys.attack=true;}
+  if(e.code==="KeyE"&&!e.repeat)empPressed=true;
+  if(e.code==="KeyP"&&!e.repeat)togglePause();
+});
 window.addEventListener("keyup",e=>{
-  if(e.key==="Shift") keys.dash=false;
-})
+  if(e.code==="KeyA"||e.code==="ArrowLeft")keys.left=false;
+  if(e.code==="KeyD"||e.code==="ArrowRight")keys.right=false;
+  if(e.code==="KeyW"||e.code==="ArrowUp"||e.code==="Space")keys.jump=false;
+  if(e.code==="KeyJ"||e.code==="KeyK")keys.attack=false;
+});
+window.addEventListener("blur",clearInput);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)clearInput();});
 
-function spawnDamageTextUI(displayX,displayY,value){
-  const el = document.createElement("div");
-  el.className = "damage-number";
-  el.textContent = value;
-  el.style.left = displayX+"px";
-  el.style.top = displayY+"px";
-  damageContainer.appendChild(el);
-  let life = 50;
-  function animate(){
-    life--;
-    el.style.top = parseFloat(el.style.top) -1.2 +"px";
-    el.style.opacity = life/50;
-    if(life>0) requestAnimationFrame(animate);
-    else el.remove();
-  }
-  animate();
+// ==================== UI ====================
+function hideAllPanels(){[homeUI,levelPanel,pausePanel,rewardPanel,losePanel].forEach(p=>p.style.display="none");}
+function setState(next){
+  gameState=next;hideAllPanels();document.body.classList.toggle("playing",next===GameState.PLAYING);
+  if(next===GameState.HOME)homeUI.style.display="flex";
+  else if(next===GameState.LEVEL)levelPanel.style.display="flex";
+  else if(next===GameState.PAUSED)pausePanel.style.display="flex";
+  else if(next===GameState.REWARD)rewardPanel.style.display="flex";
+  else if(next===GameState.LOSE)losePanel.style.display="flex";
+  if(next!==GameState.PLAYING)clearInput();
+}
+function togglePause(){if(gameState===GameState.PLAYING)setState(GameState.PAUSED);else if(gameState===GameState.PAUSED)setState(GameState.PLAYING);}
+function updateSkillButton(){skillBtn.style.display=playerSave.hasEmp?"flex":"none";updateSkillHud();}
+function updateSkillHud(){
+  if(!player||!playerSave.hasEmp){skillCd.textContent="";skillCdMask.style.height="0%";return;}
+  const ratio=Math.max(0,Math.min(1,player.empCd/BALANCE.empCooldown));
+skillCdMask.style.height=(ratio*100).toFixed(1)+"%";skillCd.textContent=player.empCd>.05?player.empCd.toFixed(1):"";
+}
+function renderLevelList(){
+  const box=document.getElementById("levelList");box.innerHTML="";
+  LEVELS.forEach((lv,idx)=>{
+    const b=document.createElement("button"),locked=idx>playerSave.unlockedLevel,cleared=playerSave.completedLevels.includes(lv.id);
+    b.className="level-item"+(locked?" locked":"");
+    let tip=locked?"🔒 通关上一关解锁":(cleared?"已通关 · 点击重玩":"未通关 · 点击挑战");
+    if(idx===0)tip+=" ｜ 首通奖励：EMP脉冲";
+    b.innerHTML=lv.name+"<small>"+tip+"</small>";
+    b.addEventListener("click",()=>{if(locked){showToast("先通关上一关再解锁");return;}startLevel(idx);});box.appendChild(b);
+  });
 }
 
-const ENEMY = {PATROL:0,ALERT:1,CHASE:2,ATTACK:3,LOST:4,CHARGE:5,CHARGE_WINDUP:6};
-let player = null;
-let enemies = [];
-let platforms = [];
+// ==================== 摄像机 ====================
+const camera={
+  x:0,y:0,shakeX:0,shakeY:0,shakeTime:0,
+  desired(ent){
+    const maxX=Math.max(0,levelWidth-viewW),reserve=Math.min(195,viewH*.38);
+    return {x:Math.max(0,Math.min(maxX,ent.x+ent.w/2-viewW*.38)),y:Math.max(-160,Math.min(210,ent.y+ent.h-(viewH-reserve)))};
+},
+  snapTo(ent){const d=this.desired(ent);this.x=d.x;this.y=d.y;this.shakeTime=0;this.shakeX=0;this.shakeY=0;},
+  update(ent,dt){
+    const d=this.desired(ent),k=1-Math.pow(.0015,dt);this.x+=(d.x-this.x)*k;this.y+=(d.y-this.y)*k;
+    this.x=Math.max(0,Math.min(Math.max(0,levelWidth-viewW),this.x));
+    if(this.shakeTime>0){this.shakeTime=Math.max(0,this.shakeTime-dt);const a=this.shakeTime*38;this.shakeX=(Math.random()-.5)*a;this.shakeY=(Math.random()-.5)*a;}
+    else{this.shakeX=0;this.shakeY=0;}
+  },
+  getOffset(){return {x:this.x+this.shakeX,y:this.y+this.shakeY};}
+};
+function screenShake(sec){camera.shakeTime=Math.max(camera.shakeTime,sec);}
 
+// ==================== 实体与严格平台碰撞 ====================
+const ENEMY={PATROL:"patrol",CHASE:"chase",WINDUP:"windup",CHARGE:"charge",RECOVER:"recover"};
+let player=null,enemies=[],platforms=[],projectiles=[],particles=[],effects=[],damageTexts=[],empWaves=[],portal=null;
+function findSupportPlatform(x,groundY,w){return platforms.find(p=>Math.abs(p.y-groundY)<1&&x>=p.x+2&&x+w<=p.x+p.w-2)||null;}
 function resetPlayer(){
-  const maxHp = BALANCE.playerBaseMaxHp + playerSave.maxHpBonus;
-  const atk = BALANCE.playerBaseAtk + playerSave.atkBonus;
-  player = {
-    x:120,y:300,w:28,h:38,
-    vx:0,vy:0,speed:BALANCE.playerSpeed,jumpPower:BALANCE.jumpPower,gravity:BALANCE.gravity,
-    hp:maxHp,maxHp:maxHp,atk:atk,
-    onGround:false,facing:1,
-    attacking:false,atkTimer:0,atkBox:{x:0,y:0,w:40,h:32},
-    knockbackX:0,knockbackY:0,
-    invincibleUntil:0,
-    dashCooldown:0,
-    isDashing:false,
-    dashUntil:0,
-    walkAnim:0,
-    breathAnim:0
-  };
+  const lv=LEVELS[currentLevelIndex],maxHp=BALANCE.playerBaseMaxHp+playerSave.maxHpBonus;
+  player={x:lv.playerSpawn.x,y:lv.playerSpawn.groundY-52,w:28,h:52,vx:0,vy:0,speed:BALANCE.playerSpeed,jumpPower:BALANCE.jumpPower,gravity:BALANCE.gravity,hp:maxHp,maxHp,atk:BALANCE.playerBaseAtk+playerSave.atkBonus,onGround:true,_wasOnGround:true,facing:1,walkAnim:0,coyote:.1,attacking:false,atkTime:0,atkCooldown:0,hitSet:new Set(),kbX:0,kbY:0,invuln:0,empCd:0,castTimer:0,empCasts:0};
+  const p=platforms.find(pl=>Math.abs(pl.y-lv.playerSpawn.groundY)<1&&player.x+player.w>pl.x&&player.x<pl.x+pl.w);if(p)player.y=p.y-player.h;
 }
-
-function makeEnemy(type,x,y){
-  const base = {
-    x,y,w:26,h:32,vx:0,vy:0,
-    state:ENEMY.PATROL,
-    patrolStart:x,patrolRange:BALANCE.enemyPatrolRange,patrolDir:1,
-    detectRange:BALANCE.enemyDetectRange,
-    attackCooldown:0,knockbackX:0,knockbackY:0,
-    dead:false,walkAnim:0,breathAnim:0,windupTimer:0
-  };
-  if(type==="normal"){
-    return {...base, hp:BALANCE.enemyHp,maxHp:BALANCE.enemyHp,attackRange:BALANCE.enemyAttackRange,enemyAtk:BALANCE.enemyAtk};
-  }else if(type==="dashEnemy"){
-    return {...base, hp:BALANCE.dashEnemyHp,maxHp:BALANCE.dashEnemyHp,attackRange:55,enemyAtk:BALANCE.dashEnemyAtk,chargeSpeed:BALANCE.dashEnemyChargeSpeed};
-  }
+function makeEnemy(cfg,hpMul,atkMul){
+  const h=48,w=28,support=findSupportPlatform(cfg.x,cfg.groundY,w);if(!support)return null;
+  const type=cfg.type,baseHp=type==="dashEnemy"?BALANCE.dashEnemyHp:type==="rangedEnemy"?BALANCE.rangedEnemyHp:BALANCE.enemyHp;
+  const atk=Math.round((type==="dashEnemy"?BALANCE.dashEnemyAtk:type==="rangedEnemy"?BALANCE.rangedEnemyAtk:BALANCE.enemyAtk)*atkMul);
+const sx=Math.max(support.x+6,Math.min(support.x+support.w-w-6,cfg.x)),minX=Math.max(support.x+4,sx-82),maxX=Math.min(support.x+support.w-w-4,sx+82);
+  return {type,x:sx,y:support.y-h,w,h,vx:0,vy:0,hp:Math.round(baseHp*hpMul),maxHp:Math.round(baseHp*hpMul),atk,speed:type==="dashEnemy"?BALANCE.dashEnemySpeed:type==="rangedEnemy"?BALANCE.rangedEnemySpeed:BALANCE.enemySpeed,onGround:true,_wasOnGround:true,homePlatformY:support.y,minX:Math.min(minX,maxX),maxX:Math.max(minX,maxX),facing:1,walkAnim:0,moving:false,state:ENEMY.PATROL,stateTimer:0,attackCd:.4,fireCd:1+Math.random(),patrolDir:1,kbX:0,kbY:0,hitFlash:0,chargeDir:1,chargeHit:false,stun:0,dead:false};
 }
-
-function startLevel(lvIdx){
-  const lv = LEVELS[lvIdx];
-  platforms = JSON.parse(JSON.stringify(lv.platforms));
-  enemies = [];
-  lv.enemies.forEach(e=>{
-    const enemy = makeEnemy(e.type,e.x,e.y);
-    enemy.vy = 0;
-    for(let p of platforms){
-      if(e.x + enemy.w > p.x && e.x < p.x + p.w){
-        enemy.y = p.y - enemy.h;
-      }
-    }
-    enemies.push(enemy);
-  })
-  resetPlayer();
-  damageContainer.innerHTML="";
-  slashParticles=[]; dashTrail=[];
-  updateDashButtonState();
-  hideAllPanels();
-  gameState = GameState.PLAYING;
+function startLevel(index){
+  currentLevelIndex=Math.max(0,Math.min(LEVELS.length-1,index));const lv=LEVELS[currentLevelIndex];
+  levelWidth=lv.width;platforms=JSON.parse(JSON.stringify(lv.platforms));
+  enemies=lv.enemies.map(cfg=>makeEnemy(cfg,lv.hpMul,lv.atkMul)).filter(Boolean);
+  portal={x:lv.portal.x,y:lv.portal.groundY-96,w:46,h:96,groundY:lv.portal.groundY,active:false};
+resetPlayer();projectiles=[];particles=[];effects=[];damageTexts=[];empWaves=[];checkpointActive=false;
+  document.getElementById("checkpointBtn").style.display="none";camera.snapTo(player);updateSkillButton();setState(GameState.PLAYING);
+  showToast(lv.name+" · 清怪后开启终点传送门");
 }
-
-function rectOverlap(a,b){
-  return a.x < b.x+b.w && a.x+a.w > b.x && a.y < b.y+b.h && a.y+a.h > b.y;
-}
-function resolveGround(ent){
-  ent.onGround = false;
-  for(let p of platforms){
-    if(rectOverlap(ent,p)){
-      if(ent.vy >= 0){
-        ent.y = p.y - ent.h;
-        ent.vy = 0;
-        ent.onGround = true;
-      }
+function physicsMove(ent,dt,isEnemy=false){
+  const f=dt*60,prevBottom=ent.y+ent.h,totalVX=ent.vx+(ent.kbX||0),totalVY=ent.vy+(ent.kbY||0);
+  const minBound=isEnemy?Math.max(0,ent.minX):0,maxBound=isEnemy?Math.min(levelWidth-ent.w,ent.maxX):levelWidth-ent.w;
+  ent.x=Math.max(minBound,Math.min(maxBound,ent.x+totalVX*f));if(isEnemy&&(ent.x===minBound||ent.x===maxBound))ent.kbX=0;
+  const nextY=ent.y+totalVY*f,nextBottom=nextY+ent.h;ent.y=nextY;ent.onGround=false;
+  let best=null;
+  if(totalVY>=0){
+    for(const p of platforms){
+      const overlapX=ent.x+ent.w>p.x+3&&ent.x<p.x+p.w-3,tolerance=ent._wasOnGround?8:4;
+      if(overlapX&&prevBottom<=p.y+tolerance&&nextBottom>=p.y){if(!best||p.y<best.y)best=p;}
     }
   }
+if(best){ent.y=best.y-ent.h;ent.vy=0;ent.kbY=0;ent.onGround=true;}
+  ent._wasOnGround=ent.onGround;
+}
+function rectOverlap(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;}
+
+// ==================== 特效 ====================
+function spawnParticles(x,y,color,count,speed){
+  for(let i=0;i<count;i++){const a=Math.random()*Math.PI*2,v=(.3+Math.random())*(speed||180);particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,life:.32+Math.random()*.28,maxLife:.6,color,size:2+Math.random()*3});}
+}
+function spawnDamageText(x,y,value,color){damageTexts.push({x,y,value:String(value),color:color||"#ffe477",life:.75,maxLife:.75});}
+function updateEffects(dt){
+  for(const p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=420*dt;p.life-=dt;}particles=particles.filter(p=>p.life>0);
+  for(const e of effects){e.life-=dt;e.x+=(e.vx||0)*dt;e.y+=(e.vy||0)*dt;}effects=effects.filter(e=>e.life>0);
+  for(const t of damageTexts){t.y-=36*dt;t.life-=dt;}damageTexts=damageTexts.filter(t=>t.life>0);
+  for(const w of empWaves)w.life-=dt;empWaves=empWaves.filter(w=>w.life>0);
 }
 
-function updatePlayer(){
-  const now = performance.now();
-  player.knockbackX *= 0.82;
-  player.knockbackY *= 0.82;
-  if(player.dashCooldown>0) player.dashCooldown-=16;
-  player.breathAnim +=0.03;
+// ==================== 伤害与 EMP ====================
+function damageEnemy(e,dmg,kx,ky){
+  if(e.dead)return false;
+  e.hp-=dmg;e.hitFlash=.13;e.kbX=kx;e.kbY=ky;spawnParticles(e.x+e.w/2,e.y+e.h*.45,"#7df4ff",12,210);spawnDamageText(e.x+e.w/2,e.y-8,dmg,"#ffe477");
+  if(e.hp<=0){e.hp=0;e.dead=true;spawnParticles(e.x+e.w/2,e.y+e.h/2,"#65e8ff",30,280);spawnParticles(e.x+e.w/2,e.y+e.h/2,"#ff5c96",22,240);screenShake(.2);}return true;
+}
+function castEmp(){
+  player.empCd=BALANCE.empCooldown;player.castTimer=.32;player.empCasts++;player.attacking=false;
+  const px=player.x+player.w/2,py=player.y+player.h*.45;empWaves.push({x:px,y:py,life:.6,maxLife:.6,radius:BALANCE.empRadius});
+  spawnParticles(px,py,"#65f6ff",28,260);screenShake(.22);
+  for(const e of enemies){
+    if(e.dead)continue;const nx=Math.max(e.x,Math.min(px,e.x+e.w)),ny=Math.max(e.y,Math.min(py,e.y+e.h));
+    if(Math.hypot(nx-px,ny-py)<=BALANCE.empRadius){const dir=e.x+e.w/2>=px?1:-1;e.stun=BALANCE.empStunTime;e.state=ENEMY.PATROL;e.stateTimer=0;damageEnemy(e,Math.round(player.atk*BALANCE.empDamageMul),dir*3,0);}
+}
+}
+function hurtPlayer(dmg,sourceX){
+  if(!player||player.invuln>0||gameState!==GameState.PLAYING)return false;
+  player.hp-=dmg;player.invuln=BALANCE.playerInvincibleTime;player.kbX=(player.x+player.w/2>=sourceX?1:-1)*6;player.kbY=-3.5;screenShake(.18);
+  spawnParticles(player.x+player.w/2,player.y+22,"#ff5f87",16,210);spawnDamageText(player.x+player.w/2,player.y-8,"-"+dmg,"#ff7090");
+  if(player.hp<=0){player.hp=0;triggerLose("生命值归零，信号中断。观察敌人攻击前摇，再寻找反击机会。");}return true;
+}
+function triggerLose(reason){
+  if(gameState!==GameState.PLAYING)return;
+  document.getElementById("loseReason").textContent=reason;document.getElementById("checkpointBtn").style.display=checkpointActive?"block":"none";setState(GameState.LOSE);
+}
 
-  if(playerSave.hasDash && keys.dash && player.dashCooldown<=0 && !player.isDashing){
-    player.isDashing=true;
-    player.dashUntil = now + BALANCE.dashInvincibleTime;
-    player.invincibleUntil = Math.max(player.invincibleUntil, player.dashUntil);
-    player.dashCooldown = BALANCE.dashCostTime;
-    player.vx = player.facing * BALANCE.dashPower;
-    player.vy = 0;
+function updatePlayer(dt){
+  player.invuln=Math.max(0,player.invuln-dt);player.atkCooldown=Math.max(0,player.atkCooldown-dt);player.empCd=Math.max(0,player.empCd-dt);player.castTimer=Math.max(0,player.castTimer-dt);
+  player.kbX*=Math.pow(.8,dt*60);player.kbY*=Math.pow(.8,dt*60);
+if(empPressed){
+    if(!playerSave.hasEmp)showToast("通关第 1 关后解锁【EMP 脉冲】");
+    else if(player.empCd>.02)showToast("EMP 冷却中 "+player.empCd.toFixed(1)+"s");
+    else castEmp();
   }
-  if(player.isDashing){
-    pushDashTrail(player.x+player.w/2, player.y+player.h/2);
-    if(now>player.dashUntil){
-      player.isDashing=false;
-    }
-  }
-
-  let moveX = 0;
-  if(!player.isDashing){
-    if(keys.left) moveX -= player.speed;
-    if(keys.right) moveX += player.speed;
-  }
-  if(!player.isDashing){
-    player.vx = moveX + player.knockbackX;
-  }
-
-  if(moveX!==0 && !player.isDashing){
-    player.facing = moveX>0?1:-1;
-    player.walkAnim +=0.22;
-  }else if(!player.isDashing){
-    player.walkAnim=0;
-  }
-
-  if(keys.jump && player.onGround && !player.isDashing){
-    player.vy = player.jumpPower;
-    player.onGround = false;
-  }
-  if(!player.isDashing) player.vy += player.gravity;
-
-  player.x += player.vx;
-  player.y += player.vy;
-  resolveGround(player);
-
+  empPressed=false;
+  if(player.onGround)player.coyote=.11;else player.coyote=Math.max(0,player.coyote-dt);
+  if(jumpPressed&&player.coyote>0){player.vy=player.jumpPower;player.onGround=false;player.coyote=0;spawnParticles(player.x+player.w/2,player.y+player.h,"#70e8ff",8,120);}
+  jumpPressed=false;
+  let move=0;if(keys.left)move-=1;if(keys.right)move+=1;player.vx=move*player.speed;
+  if(move!==0){player.facing=move>0?1:-1;player.walkAnim+=dt*13;}else player.walkAnim+=dt*1.6;
+  player.vy+=player.gravity*dt*60;physicsMove(player,dt,false);
+  if(attackPressed&&player.atkCooldown<=0){player.attacking=true;player.atkTime=BALANCE.attackDuration;player.atkCooldown=BALANCE.attackCooldown;player.hitSet.clear();spawnParticles(player.x+player.w/2+player.facing*25,player.y+22,"#7df8ff",10,180);}
+  attackPressed=false;
   if(player.attacking){
-    player.atkTimer--;
-    if(player.atkTimer <=0) player.attacking = false;
+player.atkTime-=dt;const progress=Math.max(0,Math.min(1,1-player.atkTime/BALANCE.attackDuration));
+    const box={x:player.facing>0?player.x+player.w-4:player.x-BALANCE.attackDamageRange+4,y:player.y+4,w:BALANCE.attackDamageRange,h:44};
+    if(progress>.12&&progress<.86){for(const e of enemies){if(e.dead||player.hitSet.has(e)||!rectOverlap(box,e))continue;player.hitSet.add(e);damageEnemy(e,player.atk,player.facing*6,-2.6);screenShake(.12);}}
+    if(player.atkTime<=0)player.attacking=false;
   }
-  if(keys.attack && !player.attacking && !player.isDashing){
-    player.attacking = true;
-    player.atkTimer = 12;
-    player.atkBox.x = player.facing>0 ? player.x+player.w : player.x-38;
-    player.atkBox.y = player.y+4;
-    player.atkBox.w = 38; player.atkBox.h = 28;
-    spawnSlashParticles(player.atkBox.x+player.atkBox.w/2, player.atkBox.y);
-    for(let e of enemies){
-      if(!e.dead && rectOverlap(player.atkBox,e)){
-        e.hp -= player.atk;
-        e.knockbackX = player.facing *5;
-        e.knockbackY = -3.5;
-        screenShake(6);
-        const offset = camera.getOffset();
-        spawnDamageTextUI(e.x+e.w/2-offset.x, e.y-offset.y, player.atk);
-        if(e.hp <=0) e.dead=true;
-      }
-    }
-  }
-
-  if(player.hp <=0){
-    gameState = GameState.LOSE;
-    setPanel(losePanel);
-  }
+  const lv=LEVELS[currentLevelIndex];
+  if(!checkpointActive&&player.x+player.w/2>=lv.checkpoint.x){checkpointActive=true;showToast("✔ 检查点已激活");}
+  if(player.y+player.h>lv.killY){triggerLose("你坠出了霓虹街区下边界，跌入数据深渊。");return;}
 }
 
-function updateEnemy(e){
-  if(e.dead) return;
-  const dx = player.x - e.x;
-  const dy = player.y - e.y;
-  const dist = Math.hypot(dx,dy);
-  e.knockbackX *=0.82;
-  e.knockbackY *=0.82;
-  e.vy +=0.45;
-  e.breathAnim +=0.025;
-
-  if(e.type==="dashEnemy"){
-    switch(e.state){
-      case ENEMY.PATROL:
-        e.x += e.patrolDir * BALANCE.enemySpeed;
-        if(e.x > e.patrolStart + e.patrolRange) e.patrolDir = -1;
-        if(e.x < e.patrolStart - e.patrolRange) e.patrolDir = 1;
-        if(dist < e.detectRange) e.state = ENEMY.ALERT;
-        e.walkAnim+=0.18;
-        break;
-      case ENEMY.ALERT:
-        if(dist < e.detectRange) { e.state = ENEMY.CHASE; }
-        else e.state = ENEMY.PATROL;
-        break;
-      case ENEMY.CHASE:
-        if(dist < e.attackRange) { e.state = ENEMY.CHARGE_WINDUP; e.windupTimer=35; }
-        else if(dist > e.detectRange*1.6) e.state = ENEMY.LOST;
-        else e.x += Math.sign(dx)*BALANCE.enemySpeed;
-        e.walkAnim+=0.18;
-        break;
-      case ENEMY.CHARGE_WINDUP:
-        e.windupTimer--;
-        if(e.windupTimer<=0){ e.state=ENEMY.CHARGE; }
-        break;
-      case ENEMY.CHARGE:
-        e.x += Math.sign(dx)*e.chargeSpeed;
-        if(rectOverlap(player,e) && performance.now()>player.invincibleUntil){
-          player.hp -= e.enemyAtk;
-          player.knockbackX = Math.sign(player.x-e.x)*7;
-          player.knockbackY = -4;
-          player.invincibleUntil = performance.now()+BALANCE.playerInvincibleTime;
-          screenShake(8);
-          const offset = camera.getOffset();
-          spawnDamageTextUI(player.x+player.w/2-offset.x, player.y-offset.y, e.enemyAtk);
-        }
-        if(dist>95) e.state = ENEMY.CHASE;
-        break;
-      case ENEMY.LOST:
-        e.x += Math.sign(e.patrolStart - e.x)*1.1;
-        if(Math.abs(e.x-e.patrolStart)<12) e.state = ENEMY.PATROL;
-        break;
-    }
-  }else{
-    switch(e.state){
-      case ENEMY.PATROL:
-        e.x += e.patrolDir * BALANCE.enemySpeed;
-        if(e.x > e.patrolStart + e.patrolRange) e.patrolDir = -1;
-        if(e.x < e.patrolStart - e.patrolRange) e.patrolDir = 1;
-        if(dist < e.detectRange) e.state = ENEMY.ALERT;
-        e.walkAnim+=0.18;
-        break;
-      case ENEMY.ALERT:
-        if(dist < e.detectRange) e.state = ENEMY.CHASE;
-        else e.state = ENEMY.PATROL;
-        break;
-      case ENEMY.CHASE:
-        if(dist < e.attackRange) e.state = ENEMY.ATTACK;
-        else if(dist > e.detectRange*1.6) e.state = ENEMY.LOST;
-        else e.x += Math.sign(dx)*BALANCE.enemySpeed;
-        e.walkAnim+=0.18;
-        break;
-      case ENEMY.ATTACK:
-        e.attackCooldown--;
-        if(e.attackCooldown <=0){
-          if(rectOverlap(player,e) && performance.now()>player.invincibleUntil){
-            player.hp -= e.enemyAtk;
-            player.knockbackX = Math.sign(player.x-e.x)*6;
-            player.knockbackY = -4;
-            player.invincibleUntil = performance.now()+BALANCE.playerInvincibleTime;
-            screenShake(8);
-            const offset = camera.getOffset();
-            spawnDamageTextUI(player.x+player.w/2-offset.x, player.y-offset.y, e.enemyAtk);
-          }
-          e.attackCooldown = 55;
-        }
-        if(dist > e.attackRange+8) e.state = ENEMY.CHASE;
-        break;
-      case ENEMY.LOST:
-        e.x += Math.sign(e.patrolStart - e.x)*1.1;
-        if(Math.abs(e.x-e.patrolStart)<12) e.state = ENEMY.PATROL;
-        break;
-    }
+// ==================== 敌人 AI ====================
+function updateEnemy(e,dt){
+  if(e.dead)return;
+  const px=player.x+player.w/2,ex=e.x+e.w/2,dx=px-ex,dy=Math.abs((player.y+player.h/2)-(e.y+e.h/2));
+  e.kbX*=Math.pow(.8,dt*60);e.kbY*=Math.pow(.8,dt*60);e.hitFlash=Math.max(0,e.hitFlash-dt);e.attackCd=Math.max(0,e.attackCd-dt);e.vy+=.5*dt*60;
+if(e.stun>0){e.stun=Math.max(0,e.stun-dt);e.vx=0;physicsMove(e,dt,true);e.moving=false;if(e.stun<=0){e.state=ENEMY.PATROL;e.attackCd=.4;}return;}
+  let move=0;const range=e.type==="dashEnemy"?210:e.type==="rangedEnemy"?480:BALANCE.enemyDetectRange;
+  if(e.type==="normal"){
+    if(e.state===ENEMY.PATROL){move=e.patrolDir*e.speed;e.facing=e.patrolDir;if(e.x<=e.minX+.5)e.patrolDir=1;else if(e.x>=e.maxX-.5)e.patrolDir=-1;if(Math.abs(dx)<range&&dy<85)e.state=ENEMY.CHASE;}
+    else if(e.state===ENEMY.CHASE){
+      e.facing=dx>=0?1:-1;
+      if(Math.abs(dx)<48&&dy<42&&e.attackCd<=0){e.state=ENEMY.WINDUP;e.stateTimer=.24;move=0;}
+      else{const target=Math.max(e.minX,Math.min(e.maxX,e.x+Math.sign(dx)*e.speed*dt*60));move=(target-e.x)/(dt*60);}
+      if(Math.abs(dx)>range*1.9)e.state=ENEMY.PATROL;
+    }else if(e.state===ENEMY.WINDUP){
+      e.facing=dx>=0?1:-1;e.stateTimer-=dt;
+      if(e.stateTimer<=0){const box={x:e.facing>0?e.x+e.w:e.x-38,y:e.y+6,w:38,h:36};if(rectOverlap(player,box))hurtPlayer(e.atk,e.x+e.w/2);effects.push({type:"enemySlash",x:e.x+e.w/2,y:e.y+22,facing:e.facing,color:"#ff5577",life:.18,maxLife:.18,vx:0,vy:0});e.attackCd=.72;e.state=ENEMY.RECOVER;e.stateTimer=.2;}
+}else if(e.state===ENEMY.RECOVER){e.stateTimer-=dt;if(e.stateTimer<=0)e.state=ENEMY.CHASE;}
+  }else if(e.type==="dashEnemy"){
+    if(e.state===ENEMY.PATROL){move=e.patrolDir*e.speed*.85;e.facing=e.patrolDir;if(e.x<=e.minX+.5)e.patrolDir=1;else if(e.x>=e.maxX-.5)e.patrolDir=-1;if(Math.abs(dx)<range&&dy<75)e.state=ENEMY.CHASE;}
+    else if(e.state===ENEMY.CHASE){e.facing=dx>=0?1:-1;if(Math.abs(dx)<150&&dy<48&&e.attackCd<=0){e.state=ENEMY.WINDUP;e.stateTimer=.42;}else{const target=Math.max(e.minX,Math.min(e.maxX,e.x+Math.sign(dx)*e.speed*dt*60));move=(target-e.x)/(dt*60);}}
+    else if(e.state===ENEMY.WINDUP){e.facing=dx>=0?1:-1;e.stateTimer-=dt;if(e.stateTimer<=0){e.chargeDir=e.facing;e.state=ENEMY.CHARGE;e.stateTimer=.25;e.chargeHit=false;}}
+    else if(e.state===ENEMY.CHARGE){e.stateTimer-=dt;move=e.chargeDir*5.5;if(rectOverlap(player,e)&&!e.chargeHit){e.chargeHit=true;hurtPlayer(e.atk,e.x+e.w/2);}if(e.stateTimer<=0){e.state=ENEMY.RECOVER;e.stateTimer=.4;e.attackCd=1.05;}}
+    else if(e.state===ENEMY.RECOVER){e.stateTimer-=dt;if(e.stateTimer<=0)e.state=ENEMY.CHASE;}
+}else{
+    e.fireCd=Math.max(0,e.fireCd-dt);
+    if(Math.abs(dx)<range&&dy<90){
+      e.facing=dx>=0?1:-1;if(Math.abs(dx)<165)move=-Math.sign(dx)*e.speed;
+      if(e.fireCd<=0){projectiles.push({x:e.facing>0?e.x+e.w:e.x-10,y:e.y+20,vx:e.facing*4.4,life:3.2,dmg:e.atk});e.fireCd=1.9;spawnParticles(e.x+e.w/2+e.facing*18,e.y+20,"#c56cff",8,120);}
+    }else{move=e.patrolDir*e.speed*.7;e.facing=e.patrolDir;if(e.x<=e.minX+.5)e.patrolDir=1;else if(e.x>=e.maxX-.5)e.patrolDir=-1;}
   }
-  e.x += e.knockbackX;
-  e.y += e.knockbackY;
-  resolveGround(e);
+  e.vx=move;const bx=e.x;physicsMove(e,dt,true);e.moving=Math.abs(e.x-bx)>.05;e.vx=e.moving?move:0;e.walkAnim+=e.moving?dt*11:dt*1.5;
+  if(e.y>LEVELS[currentLevelIndex].killY){e.hp=0;e.dead=true;}
+}
+function updateProjectiles(dt){
+  for(const p of projectiles){
+    p.x+=p.vx*dt*60;p.life-=dt;if(p.life<=0||p.x<0||p.x>levelWidth){p.life=0;continue;}
+    if(rectOverlap(player,{x:p.x-6,y:p.y-6,w:12,h:12})){hurtPlayer(p.dmg,p.x);p.life=0;}
+  }
+  projectiles=projectiles.filter(p=>p.life>0);
 }
 
+// ==================== 胜利 ====================
 function checkWin(){
-  const alive = enemies.filter(e=>!e.dead).length;
-  if(alive ===0){
-    const lv = LEVELS[currentLevelIndex];
-    const key = "lv_"+currentLevelIndex;
-    let infoText = "";
-    if(!playerSave.levelRewarded.includes(key)){
-      playerSave.maxHpBonus += lv.reward.maxHpBonus||0;
-      playerSave.atkBonus += lv.reward.atkBonus||0;
-      if(lv.reward.skill==="dash") playerSave.hasDash=true;
-      playerSave.levelRewarded.push(key);
-    }
-    if(currentLevelIndex+1>playerSave.unlockedLevel){
-      playerSave.unlockedLevel = currentLevelIndex+1;
-    }
-    saveWrite();
-    infoText = `生命+${lv.reward.maxHpBonus||0}，攻击+${lv.reward.atkBonus||0}`;
-    if(lv.reward.skill==="dash") infoText+="\n✅解锁新技能：冲刺！Shift或者点击【冲】按钮";
-    document.getElementById("rewardInfo").innerText = infoText;
-    gameState = GameState.REWARD;
-    setPanel(rewardPanel);
-  }
+  if(gameState!==GameState.PLAYING||!portal)return;
+  portal.active=enemies.every(e=>e.dead);
+  if(portal.active&&rectOverlap(player,portal)){
+    const lv=LEVELS[currentLevelIndex],firstClear=!playerSave.completedLevels.includes(lv.id);let text="";
+    if(firstClear){
+      playerSave.maxHpBonus+=lv.reward.maxHpBonus||0;playerSave.atkBonus+=lv.reward.atkBonus||0;
+      if(lv.reward.skill==="emp")playerSave.hasEmp=true;playerSave.completedLevels.push(lv.id);
+      text=`首次通关奖励：\n生命上限 +${lv.reward.maxHpBonus||0}，攻击力 +${lv.reward.atkBonus||0}`;
+      if(lv.reward.skill==="emp")text+="\n⚡ 解锁主动技能：EMP 电磁脉冲\n下一关起显示在右侧普攻上方（键盘 E）";
+    }else text="本关奖励已领取过，重玩不会重复叠加属性。";
+    playerSave.unlockedLevel=Math.min(LEVELS.length-1,Math.max(playerSave.unlockedLevel,currentLevelIndex+1));saveWrite();updateSkillButton();
+    document.getElementById("rewardTitle").textContent=currentLevelIndex===LEVELS.length-1?"🏆 全部区域肃清！":"🎉 关卡胜利！";
+    document.getElementById("rewardInfo").textContent=text;document.getElementById("rewardNext").textContent=currentLevelIndex+1<LEVELS.length?"进入下一关":"返回主页";setState(GameState.REWARD);
+}
 }
 
-/**
- * 优化稳定火柴人绘制，关节自然
- * baseX,baseY:脚底坐标
- */
-function drawCyberStickman(baseX, baseY, facing, walkAnim, breathAnim, attacking, isDash, isEnemy, enemyType){
-  ctx.save();
-  const breathOff = Math.sin(breathAnim)*0.8;
-  const hipY = baseY - 24 + breathOff;
-  const headY = hipY - 20;
-  const walkPhase = Math.sin(walkAnim);
-
-  ctx.lineWidth = 2.2;
-  let mainColor = isEnemy ? (enemyType==="dashEnemy"?"#ffaa66":"#88aaff") : "#ff88bb";
-  ctx.strokeStyle = mainColor;
-  ctx.fillStyle = mainColor;
-
-  // 头部
-  ctx.beginPath();
-  ctx.arc(baseX, headY, 6.5,0,Math.PI*2);
-  ctx.stroke();
-  ctx.fillStyle="#ffffff";
-  ctx.globalAlpha=0.75;
-  ctx.beginPath();
-  ctx.arc(baseX+facing*2, headY-1, 2.8,0,Math.PI*2);
-  ctx.fill();
-  ctx.globalAlpha=1;
-
-  // 躯干
-  ctx.strokeStyle=mainColor;
-  ctx.beginPath();
-  ctx.moveTo(baseX, headY+6);
-  ctx.lineTo(baseX, hipY);
-  ctx.stroke();
-
-  // 双腿，稳定站立，走路交替抬腿
-  const legSpread = 9;
-  ctx.beginPath();
-  ctx.moveTo(baseX, hipY);
-  ctx.lineTo(baseX - legSpread * walkPhase, baseY);
-  ctx.moveTo(baseX, hipY);
-  ctx.lineTo(baseX + legSpread * walkPhase, baseY);
-  ctx.stroke();
-
-  // 手臂
-  if(attacking){
-    ctx.lineWidth=2.8;
-    ctx.strokeStyle="#ffaacc";
-    ctx.beginPath();
-    ctx.moveTo(baseX, hipY-6);
-    ctx.lineTo(baseX + facing*18, hipY - 12);
-    ctx.stroke();
-    //挥砍光效
-    ctx.strokeStyle="#ff88bb";
-    ctx.lineWidth=2;
-    ctx.beginPath();
-    ctx.arc(baseX+facing*10, hipY-10,12, facing>0?-0.6:Math.PI-0.6, facing>0?0.6:Math.PI+0.6);
-    ctx.stroke();
-  }else{
-    ctx.lineWidth=2.2;
-    ctx.strokeStyle=mainColor;
-    ctx.beginPath();
-    ctx.moveTo(baseX, hipY-6);
-    ctx.lineTo(baseX - 7 * walkPhase, hipY - 1);
-    ctx.moveTo(baseX, hipY-6);
-    ctx.lineTo(baseX + 7 * walkPhase, hipY - 1);
-    ctx.stroke();
+// ==================== 骨骼姿态与赛博模型 ====================
+function solveLimb(ax,ay,bx,by,l1,l2,bend){
+  let dx=bx-ax,dy=by-ay,d=Math.hypot(dx,dy);const maxD=l1+l2-.01;if(d>maxD){dx*=maxD/d;dy*=maxD/d;bx=ax+dx;by=ay+dy;d=maxD;}d=Math.max(d,1);
+  const a=(l1*l1-l2*l2+d*d)/(2*d),h=Math.sqrt(Math.max(0,l1*l1-a*a)),mx=ax+dx*(a/d),my=ay+dy*(a/d);
+  return {x:ax,y:ay,kx:mx+(-dy/d)*h*bend,ky:my+(dx/d)*h*bend,ex:bx,ey:by};
+}
+function computePose(ent,isPlayer){
+  const mode=isPlayer?(ent.attacking?"attack":ent.castTimer>0?"cast":!ent.onGround?"jump":"ground"):(ent.stun>0?"stun":ent.state===ENEMY.WINDUP?"windup":ent.state===ENEMY.CHARGE?"charge":"ground");
+  const phase=ent.walkAnim||0,scale=ent.h/52,breath=Math.sin(performance.now()*.004)*.8;
+  let hipY=-20*scale+breath*.5,lean=0,backFoot={x:-8*scale,y:0},frontFoot={x:8*scale,y:0},backHand={x:-10*scale,y:-22*scale},frontHand={x:10*scale,y:-22*scale},weaponAngle=.8,progress=0;
+  if(mode==="ground"){
+    const speedAmp=ent.type?(Math.abs(ent.vx||0)>.2?1:0):((keys.left||keys.right)?1:0);
+if(speedAmp){const s1=Math.sin(phase),c1=Math.cos(phase),s2=Math.sin(phase+Math.PI),c2=Math.cos(phase+Math.PI);backFoot={x:s1*14*scale,y:-Math.max(0,c1)*7*scale};frontFoot={x:s2*14*scale,y:-Math.max(0,c2)*7*scale};backHand={x:s2*11*scale,y:-22*scale};frontHand={x:s1*11*scale,y:-22*scale};hipY-=Math.abs(s1)*2*scale;}
+    else{backFoot={x:-8*scale,y:0};frontFoot={x:8*scale,y:0};backHand={x:-9*scale+breath*.3,y:-22*scale+breath};frontHand={x:10*scale,y:-22*scale+breath};}
+  }else if(mode==="jump"){backFoot={x:-9*scale,y:-7*scale};frontFoot={x:10*scale,y:-11*scale};backHand={x:-12*scale,y:-34*scale};frontHand={x:15*scale,y:-33*scale};hipY-=3*scale;}
+  else if(mode==="charge"){lean=8*scale;backFoot={x:-14*scale,y:-2*scale};frontFoot={x:-5*scale,y:-7*scale};backHand={x:-15*scale,y:-25*scale};frontHand={x:-10*scale,y:-27*scale};}
+  else if(mode==="windup"){lean=-4*scale;backHand={x:-11*scale,y:-28*scale};frontHand={x:-7*scale,y:-30*scale};}
+  else if(mode==="stun"){lean=-3*scale;backFoot={x:-9*scale,y:0};frontFoot={x:9*scale,y:0};backHand={x:-13*scale,y:-17*scale};frontHand={x:13*scale,y:-17*scale};}
+else if(mode==="cast"){lean=2*scale;backFoot={x:-11*scale,y:0};frontFoot={x:11*scale,y:0};backHand={x:-21*scale,y:-33*scale};frontHand={x:21*scale,y:-33*scale};}
+  else if(mode==="attack"){
+    progress=Math.max(0,Math.min(1,1-ent.atkTime/BALANCE.attackDuration));const e=progress<.5?2*progress*progress:1-Math.pow(-2*progress+2,2)/2;
+    weaponAngle=-2+e*3.35;lean=Math.sin(progress*Math.PI)*7*scale;backFoot={x:-11*scale,y:0};frontFoot={x:13*scale,y:0};
+    frontHand={x:lean+Math.cos(weaponAngle)*24*scale,y:-36*scale+Math.sin(weaponAngle)*24*scale};backHand={x:-8*scale,y:-23*scale};
   }
-
-  if(isDash){
-    ctx.globalAlpha=0.22;
-    ctx.lineWidth=1.6;
-    ctx.beginPath();
-    ctx.arc(baseX, headY,6.5,0,Math.PI*2);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(baseX,headY+6);ctx.lineTo(baseX,hipY);
-    ctx.stroke();
-    ctx.globalAlpha=1;
+  const hip={x:lean*.25,y:hipY},shoulder={x:lean,y:-36*scale+breath*.4},head={x:lean+2*scale,y:shoulder.y-11*scale,r:8*scale};
+  const backLeg=solveLimb(hip.x,hip.y,backFoot.x,backFoot.y,13*scale,13*scale,1),frontLeg=solveLimb(hip.x,hip.y,frontFoot.x,frontFoot.y,13*scale,13*scale,1),backArm=solveLimb(shoulder.x,shoulder.y,backHand.x,backHand.y,11*scale,11*scale,-1),frontArm=solveLimb(shoulder.x,shoulder.y,frontHand.x,frontHand.y,11*scale,11*scale,-1);
+const handAngle=mode==="attack"?weaponAngle:(mode==="windup"?-2.2:.75),bladeLen=32*scale,tip={x:frontArm.ex+Math.cos(handAngle)*bladeLen,y:frontArm.ey+Math.sin(handAngle)*bladeLen};
+  return {hip,shoulder,head,backLeg,frontLeg,backArm,frontArm,handAngle,tip,mode,progress,scale};
+}
+function drawLimb(a,color,alpha){ctx.lineCap="round";ctx.strokeStyle="rgba(5,10,22,"+(.95*alpha)+")";ctx.lineWidth=7.5;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(a.kx,a.ky);ctx.lineTo(a.ex,a.ey);ctx.stroke();ctx.strokeStyle=color;ctx.lineWidth=3.4;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(a.kx,a.ky);ctx.lineTo(a.ex,a.ey);ctx.stroke();ctx.fillStyle=color;ctx.beginPath();ctx.arc(a.kx,a.ky,2.8,0,Math.PI*2);ctx.fill();}
+function drawEnergyBlade(hand,tip,scale){ctx.save();ctx.lineCap="round";ctx.shadowColor="#5ef6ff";ctx.shadowBlur=16;ctx.strokeStyle="#50eaff";ctx.lineWidth=7*scale;ctx.beginPath();ctx.moveTo(hand.x,hand.y);ctx.lineTo(tip.x,tip.y);ctx.stroke();ctx.strokeStyle="#fff";ctx.lineWidth=2.5*scale;ctx.beginPath();ctx.moveTo(hand.x,hand.y);ctx.lineTo(tip.x,tip.y);ctx.stroke();ctx.restore();}
+function drawStickman(ent,isPlayer){
+  const pose=computePose(ent,isPlayer),cx=ent.x+ent.w/2,feetY=ent.y+ent.h,baseColor=isPlayer?"#ff85b8":ent.type==="dashEnemy"?"#ff9d57":ent.type==="rangedEnemy"?"#c77dff":"#6fa8ff",bodyColor=ent.hitFlash>0?"#ffffff":(ent.stun>0?"#7df7ff":baseColor),scale=pose.scale;
+  ctx.save();ctx.translate(cx,feetY);ctx.scale(ent.facing||1,1);ctx.shadowColor=bodyColor;ctx.shadowBlur=9;
+  const flutter=Math.sin(performance.now()*.012)*3;ctx.fillStyle=isPlayer?"rgba(255,90,160,.5)":"rgba(90,150,255,.25)";ctx.beginPath();ctx.moveTo(pose.shoulder.x-2,pose.shoulder.y);ctx.lineTo(-17*scale-Math.abs(ent.vx||0)*1.5,pose.shoulder.y+6*scale+flutter);ctx.lineTo(-13*scale,pose.shoulder.y+15*scale);ctx.closePath();ctx.fill();
+  drawLimb(pose.backArm,"rgba(130,80,120,.85)",.8);drawLimb(pose.backLeg,"rgba(130,80,120,.85)",.8);
+  ctx.fillStyle="#141b2f";ctx.strokeStyle=bodyColor;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(pose.shoulder.x-7*scale,pose.shoulder.y);ctx.lineTo(pose.shoulder.x+8*scale,pose.shoulder.y);ctx.lineTo(pose.hip.x+5*scale,pose.hip.y);ctx.lineTo(pose.hip.x-5*scale,pose.hip.y);ctx.closePath();ctx.fill();ctx.stroke();
+ctx.fillStyle=isPlayer?"#6ff5ff":ent.stun>0?"#7df7ff":"#ff5478";ctx.beginPath();ctx.arc(pose.shoulder.x+1,pose.shoulder.y+6*scale,2.5*scale,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#10182b";ctx.strokeStyle=bodyColor;ctx.beginPath();ctx.arc(pose.head.x,pose.head.y,pose.head.r,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.strokeStyle=isPlayer?"#69f6ff":"#ff4f70";ctx.lineWidth=3*scale;ctx.beginPath();ctx.moveTo(pose.head.x+1*scale,pose.head.y);ctx.lineTo(pose.head.x+8*scale,pose.head.y-1*scale);ctx.stroke();
+  if(!isPlayer){ctx.strokeStyle=bodyColor;ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(pose.head.x-2,pose.head.y-pose.head.r);ctx.lineTo(pose.head.x-5,pose.head.y-pose.head.r-6*scale);ctx.stroke();}
+  drawLimb(pose.frontLeg,bodyColor,1);ctx.fillStyle=bodyColor;ctx.beginPath();ctx.arc(pose.hip.x,pose.hip.y,3,0,Math.PI*2);ctx.fill();
+  if(!isPlayer&&ent.type==="dashEnemy"){ctx.fillStyle="#ff9d57";ctx.fillRect(pose.shoulder.x-10*scale,pose.shoulder.y-3*scale,10*scale,6*scale);}
+  if(ent.state===ENEMY.WINDUP&&ent.stun<=0){ctx.fillStyle="#ffe066";ctx.font="bold 16px system-ui";ctx.textAlign="center";ctx.fillText("!",0,pose.head.y-pose.head.r-10);}
+drawLimb(pose.frontArm,bodyColor,1);ctx.shadowBlur=0;
+  if(isPlayer)drawEnergyBlade({x:pose.frontArm.ex,y:pose.frontArm.ey},pose.tip,scale);
+  else{const h=pose.frontArm,l=ent.type==="rangedEnemy"?22*scale:15*scale;ctx.strokeStyle=ent.type==="rangedEnemy"?"#d58aff":"#ff708f";ctx.lineWidth=ent.type==="rangedEnemy"?4:3;ctx.beginPath();ctx.moveTo(h.ex,h.ey);ctx.lineTo(h.ex+Math.cos(pose.handAngle)*l,h.ey+Math.sin(pose.handAngle)*l);ctx.stroke();}
+  if(isPlayer&&ent.attacking&&pose.progress>.08&&pose.progress<.95){
+    ctx.save();ctx.globalCompositeOperation="lighter";const r=60*scale;ctx.strokeStyle="rgba(95,246,255,.8)";ctx.lineWidth=15*(1-pose.progress*.45);ctx.shadowColor="#5ef6ff";ctx.shadowBlur=22;
+    ctx.beginPath();ctx.arc(0,-28*scale,r,-1.55+pose.progress*1.1,-.1+pose.progress*1.1);ctx.stroke();ctx.strokeStyle="#fff";ctx.lineWidth=3.5;ctx.beginPath();ctx.arc(0,-28*scale,r,-1.5+pose.progress*1.1,-.15+pose.progress*1.1);ctx.stroke();ctx.restore();
   }
   ctx.restore();
+  if(!isPlayer&&ent.stun>0){ctx.save();ctx.fillStyle="#7df7ff";ctx.font="bold 13px system-ui";ctx.textAlign="center";ctx.fillText("⚡ 眩晕",ent.x+ent.w/2,ent.y-16);ctx.restore();}
 }
 
+// ==================== 绘制 ====================
+const bgSeed=[];let seed=2077;for(let i=0;i<70;i++){seed=(seed*16807)%2147483647;bgSeed.push(35+(seed%85));}
+function drawBackground(off){
+  const groundScreenY=420-off.y,g=ctx.createLinearGradient(0,0,0,viewH);g.addColorStop(0,"#070b1d");g.addColorStop(.58,"#15142f");g.addColorStop(1,"#070913");ctx.fillStyle=g;ctx.fillRect(0,0,viewW,viewH);
+  ctx.save();ctx.translate(-(off.x*.15)%120,0);
+  for(let i=-2;i<32;i++){const x=i*58,w=40+Math.abs(i%3)*8,h=bgSeed[(i+70)%bgSeed.length]*2.4;ctx.fillStyle="#10152a";ctx.fillRect(x,groundScreenY-h,w,h+120);ctx.fillStyle=i%2?"rgba(70,220,255,.2)":"rgba(255,80,160,.18)";for(let wy=groundScreenY-h+10;wy<groundScreenY-10;wy+=20)for(let wx=x+7;wx<x+w-6;wx+=13)ctx.fillRect(wx,wy,4,6);}ctx.restore();
+}
+function drawWorldObjects(){
+  const lv=LEVELS[currentLevelIndex];
+  ctx.save();ctx.strokeStyle="rgba(255,60,110,.28)";ctx.setLineDash([10,12]);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,lv.killY);ctx.lineTo(levelWidth,lv.killY);ctx.stroke();ctx.restore();
+for(const p of platforms){ctx.fillStyle="#192238";ctx.fillRect(p.x,p.y,p.w,p.h);const g=ctx.createLinearGradient(p.x,0,p.x+p.w,0);g.addColorStop(0,"#4ee7ff");g.addColorStop(.5,"#956bff");g.addColorStop(1,"#ff5fa8");ctx.fillStyle=g;ctx.fillRect(p.x,p.y,p.w,3);ctx.fillStyle="rgba(110,220,255,.09)";for(let x=p.x+12;x<p.x+p.w-12;x+=28)ctx.fillRect(x,p.y+8,12,2);}
+  ctx.save();ctx.strokeStyle="#59eaff";ctx.shadowColor="#59eaff";ctx.shadowBlur=16;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(2,-120);ctx.lineTo(2,540);ctx.moveTo(levelWidth-2,-120);ctx.lineTo(levelWidth-2,540);ctx.stroke();ctx.restore();
+  const cpX=lv.checkpoint.x;ctx.save();ctx.strokeStyle=checkpointActive?"#6ff7ff":"#7d769c";ctx.fillStyle=checkpointActive?"#6ff7ff":"#7d769c";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(cpX,420);ctx.lineTo(cpX,350);ctx.stroke();ctx.beginPath();ctx.moveTo(cpX,350);ctx.lineTo(cpX+24,360);ctx.lineTo(cpX,370);ctx.closePath();ctx.fill();ctx.restore();
+  if(portal){
+    ctx.save();ctx.translate(portal.x+portal.w/2,portal.y+portal.h/2);const col=portal.active?"#5ef6ff":"#765b91";ctx.strokeStyle=col;ctx.shadowColor=col;ctx.shadowBlur=portal.active?26:8;ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(0,0,portal.w/2,portal.h/2,0,0,Math.PI*2);ctx.stroke();ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,0,portal.w/2-8,portal.h/2-10,0,0,Math.PI*2);ctx.stroke();
+if(portal.active){ctx.globalAlpha=.2;ctx.fillStyle="#5ef6ff";ctx.beginPath();ctx.ellipse(0,0,portal.w/2-6,portal.h/2-8,0,0,Math.PI*2);ctx.fill();}
+    ctx.globalAlpha=1;ctx.fillStyle=col;ctx.font="bold 12px system-ui";ctx.textAlign="center";ctx.fillText(portal.active?"出口已开启":"传送门未解锁",0,-portal.h/2-12);ctx.restore();
+  }
+  for(const p of projectiles){ctx.save();ctx.fillStyle="#d37cff";ctx.shadowColor="#c45eff";ctx.shadowBlur=14;ctx.beginPath();ctx.arc(p.x,p.y,6,0,Math.PI*2);ctx.fill();ctx.restore();}
+  if(player&&!(player.invuln>0&&Math.floor(player.invuln*20)%2===0))drawStickman(player,true);
+  for(const e of enemies){if(e.dead)continue;drawStickman(e,false);ctx.fillStyle="rgba(0,0,0,.65)";ctx.fillRect(e.x-2,e.y-10,e.w+4,4);ctx.fillStyle="#ff5577";ctx.fillRect(e.x-2,e.y-10,(e.w+4)*Math.max(0,e.hp/e.maxHp),4);}
+}
+function drawEffects(){
+  for(const w of empWaves){
+    const p=1-w.life/w.maxLife,r=w.radius*(.18+.82*(1-Math.pow(1-p,2))),a=1-p;ctx.save();ctx.globalCompositeOperation="lighter";ctx.globalAlpha=a;ctx.strokeStyle="#5ef6ff";ctx.shadowColor="#5ef6ff";ctx.shadowBlur=24;ctx.lineWidth=8*(1-p)+2;ctx.beginPath();ctx.arc(w.x,w.y,r,0,Math.PI*2);ctx.stroke();ctx.strokeStyle="#d8ffff";ctx.lineWidth=2;ctx.beginPath();ctx.arc(w.x,w.y,r*.86,0,Math.PI*2);ctx.stroke();
+for(let i=0;i<14;i++){const ang=i/14*Math.PI*2+p*1.8,rr=r*.82;ctx.beginPath();ctx.moveTo(w.x+Math.cos(ang)*(rr-14),w.y+Math.sin(ang)*(rr-14));ctx.lineTo(w.x+Math.cos(ang+.06)*rr,w.y+Math.sin(ang+.06)*rr);ctx.lineTo(w.x+Math.cos(ang)*(rr+10),w.y+Math.sin(ang)*(rr+10));ctx.stroke();}ctx.restore();
+  }
+  for(const fx of effects){const a=Math.max(0,fx.life/fx.maxLife);ctx.save();ctx.globalAlpha=a;ctx.translate(fx.x,fx.y);ctx.scale(fx.facing||1,1);ctx.strokeStyle=fx.color;ctx.lineWidth=6;ctx.shadowColor=fx.color;ctx.shadowBlur=14;ctx.beginPath();ctx.arc(0,0,36,-.8,.7);ctx.stroke();ctx.restore();}
+  ctx.save();ctx.globalCompositeOperation="lighter";for(const p of particles){ctx.globalAlpha=Math.max(0,p.life/p.maxLife);ctx.fillStyle=p.color;ctx.fillRect(p.x-p.size/2,p.y-p.size/2,p.size,p.size);}ctx.restore();
+  for(const t of damageTexts){ctx.save();ctx.globalAlpha=Math.min(1,t.life/.25);ctx.font="bold 19px system-ui";ctx.textAlign="center";ctx.lineWidth=4;ctx.strokeStyle="rgba(10,6,24,.9)";ctx.strokeText(t.value,t.x,t.y);ctx.fillStyle=t.color;ctx.fillText(t.value,t.x,t.y);ctx.restore();}
+}
+function drawHUD(){
+  if(!player)return;ctx.save();
+  const x=14,y=56;ctx.fillStyle="rgba(8,16,32,.82)";ctx.fillRect(x,y,166,38);ctx.fillStyle="rgba(255,255,255,.14)";ctx.fillRect(x+8,y+20,150,8);ctx.fillStyle=player.hp/player.maxHp>.3?"#ff5d91":"#ff334f";ctx.fillRect(x+8,y+20,150*Math.max(0,player.hp/player.maxHp),8);ctx.fillStyle="#ffe8f1";ctx.font="bold 11px system-ui";ctx.textAlign="left";ctx.fillText("HP "+Math.ceil(player.hp)+" / "+player.maxHp,x+8,y+14);
+  const alive=enemies.filter(e=>!e.dead).length,lv=LEVELS[currentLevelIndex],text=portal.active?"✔ 出口已开启，前往右侧传送门！":lv.name+" · 敌人 "+alive;
+  ctx.font="bold 12px system-ui";const w=Math.min(viewW-20,ctx.measureText(text).width+22);ctx.fillStyle="rgba(8,16,32,.82)";ctx.fillRect(viewW-w-14,y,w,28);ctx.fillStyle=portal.active?"#7df7ff":"#c7ecff";ctx.textAlign="right";ctx.fillText(text,viewW-25,y+19);
+  if(viewW>=640){const bw=210,bx=(viewW-bw)/2,by=64;ctx.fillStyle="rgba(255,255,255,.16)";ctx.fillRect(bx,by,bw,4);ctx.fillStyle="#ff88bb";ctx.fillRect(bx,by,bw*(player.x/levelWidth),4);ctx.fillStyle=portal.active?"#5ef6ff":"#9a84b8";ctx.fillRect(bx+bw-4,by-4,4,12);}
+let target=null,label="";
+  if(portal.active){target=portal.x+portal.w/2;label="出口 →";}
+  else if(alive<=2){let nearest=null,best=Infinity;for(const e of enemies)if(!e.dead){const d=Math.abs(e.x-player.x);if(d<best){best=d;nearest=e;}}if(nearest){target=nearest.x;label="敌人 →";}}
+  if(target!==null){const sx=target-camera.getOffset().x;if(sx<20||sx>viewW-20){const left=sx<20,ix=left?34:viewW-34,txt=left?label.replace("→","←"):label;ctx.fillStyle="rgba(8,20,38,.85)";ctx.fillRect(ix-32,viewH*.34-18,64,36);ctx.fillStyle="#7df7ff";ctx.font="bold 13px system-ui";ctx.textAlign="center";ctx.fillText(txt,ix,viewH*.34+5);}}
+  ctx.restore();
+}
 function draw(){
-  ctx.fillStyle="#0c101c";
-  ctx.fillRect(0,0,canvas.width,canvas.height);
-  if(gameState===GameState.HOME || gameState===GameState.LEVEL) return;
-
-  const off = camera.getOffset();
-  ctx.save();
-  ctx.translate(-off.x, -off.y);
-
-  ctx.fillStyle="#384860";
-  for(let p of platforms) ctx.fillRect(p.x,p.y,p.w,p.h);
-
-  if(player){
-    const isInvincible = performance.now() < player.invincibleUntil;
-    if(!isInvincible || Math.floor(performance.now()/80)%2===0){
-      const footX = player.x + player.w/2;
-      const footY = player.y + player.h;
-      drawCyberStickman(footX, footY, player.facing, player.walkAnim, player.breathAnim, player.attacking, player.isDashing, false, "normal");
-    }
-  }
-
-  for(let e of enemies){
-    if(e.dead) continue;
-    const footX = e.x + e.w/2;
-    const footY = e.y + e.h;
-    drawCyberStickman(footX, footY, Math.sign(player.x-e.x), e.walkAnim, e.breathAnim, false, false, true, e.type);
-    ctx.fillStyle="#222";
-    ctx.fillRect(e.x,e.y-8,e.w,3);
-    ctx.fillStyle="#ff4455";
-    ctx.fillRect(e.x,e.y-8, e.w*(e.hp/e.maxHp),3);
-  }
-  ctx.restore();
-
-  drawParticles(off);
-
-  if(player){
-    ctx.fillStyle="#222"; ctx.fillRect(10,10,104,12);
-    ctx.fillStyle="#ff5577"; ctx.fillRect(12,12, 100*(player.hp/player.maxHp),8);
-  }
+  if(gameState===GameState.HOME||gameState===GameState.LEVEL){drawBackground({x:0,y:0});return;}
+  const off=camera.getOffset();drawBackground(off);ctx.save();ctx.translate(-off.x,-off.y);drawWorldObjects();drawEffects();ctx.restore();
+  if(gameState===GameState.PLAYING||gameState===GameState.PAUSED)drawHUD();
 }
 
-function gameLoop(){
-  if(gameState === GameState.PLAYING){
-    updatePlayer();
-    for(let e of enemies) updateEnemy(e);
-    updateParticles();
-    checkWin();
-    camera.follow(player);
-    camera.update();
-  }
-  draw();
-  requestAnimationFrame(gameLoop);
+// ==================== 主循环 ====================
+function updateFixed(dt){
+  if(gameState!==GameState.PLAYING)return;
+  updatePlayer(dt);if(gameState!==GameState.PLAYING)return;
+  for(const e of enemies)updateEnemy(e,dt);updateProjectiles(dt);updateEffects(dt);checkWin();
+  if(gameState===GameState.PLAYING)camera.update(player,dt);updateSkillHud();
 }
-
-document.getElementById("startBtn").onclick = ()=>{currentLevelIndex=0;startLevel(0);};
-document.getElementById("levelBtn").onclick = ()=>{renderLevelList();gameState=GameState.LEVEL;setPanel(levelPanel);};
-document.getElementById("backLevel").onclick = ()=>{gameState=GameState.HOME;setPanel(homeUI);};
-
-document.getElementById("rewardNext").onclick = ()=>{
-  if(currentLevelIndex+1 < LEVELS.length){
-    currentLevelIndex+=1;
-    startLevel(currentLevelIndex);
-  }else{
-    gameState=GameState.HOME;setPanel(homeUI);
-  }
-};
-document.getElementById("rewardHome").onclick = ()=>{gameState=GameState.HOME;setPanel(homeUI);};
-
-document.getElementById("loseHome").onclick = ()=>{gameState=GameState.HOME;setPanel(homeUI);};
-document.getElementById("loseRestart").onclick = ()=>startLevel(currentLevelIndex);
-
-pauseBtn.onclick = ()=>{
+let lastTime=performance.now(),accum=0;
+function gameLoop(now){
+  const frame=Math.min(.05,Math.max(0,(now-lastTime)/1000));lastTime=now;
   if(gameState===GameState.PLAYING){
-    gameState=GameState.PAUSED;
-    setPanel(pausePanel);
-  }
-};
-document.getElementById("resumeBtn").onclick = ()=>{gameState=GameState.PLAYING; hideAllPanels();};
-document.getElementById("pauseRestart").onclick = startLevel.bind(null,currentLevelIndex);
-document.getElementById("pauseHome").onclick = ()=>{gameState=GameState.HOME; setPanel(homeUI);};
+    accum+=frame;let steps=0;
+    while(accum>=FIXED_DT&&steps<5){updateFixed(FIXED_DT);accum-=FIXED_DT;steps++;if(gameState!==GameState.PLAYING){accum=0;break;}}
+  }else accum=0;
+  draw();requestAnimationFrame(gameLoop);
+}
 
-backInGame.onclick = ()=>{gameState=GameState.HOME;setPanel(homeUI);};
-document.getElementById("fullBtn").onclick = ()=>document.documentElement.requestFullscreen?.();
-homeFullBtn.onclick = ()=>document.documentElement.requestFullscreen?.();
+// ==================== 按钮事件与关卡自检 ====================
+async function toggleFullscreen(){
+  try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else showToast("当前浏览器不支持网页全屏，可横屏体验");}
+catch(_){showToast("浏览器限制了全屏，可直接横屏游玩");}setTimeout(resize,120);
+}
+document.getElementById("startBtn").addEventListener("click",()=>startLevel(playerSave.unlockedLevel));
+document.getElementById("levelBtn").addEventListener("click",()=>{renderLevelList();setState(GameState.LEVEL);});
+document.getElementById("backLevel").addEventListener("click",()=>setState(GameState.HOME));
+document.getElementById("resetSaveBtn").addEventListener("click",()=>{playerSave={...defaultSave,completedLevels:[]};try{localStorage.removeItem(SAVE_KEY);}catch(_){}updateSkillButton();renderLevelList();showToast("本地进度已重置");});
+document.getElementById("resumeBtn").addEventListener("click",()=>setState(GameState.PLAYING));
+document.getElementById("pauseRestart").addEventListener("click",()=>startLevel(currentLevelIndex));
+document.getElementById("pauseHome").addEventListener("click",()=>setState(GameState.HOME));
+document.getElementById("loseRestart").addEventListener("click",()=>startLevel(currentLevelIndex));
+document.getElementById("checkpointBtn").addEventListener("click",()=>{const cp=LEVELS[currentLevelIndex].checkpoint;resetPlayer();player.x=cp.x;player.y=cp.groundY-player.h;player._wasOnGround=true;player.invuln=1.5;checkpointActive=true;camera.snapTo(player);setState(GameState.PLAYING);});
+document.getElementById("loseHome").addEventListener("click",()=>setState(GameState.HOME));
+document.getElementById("rewardHome").addEventListener("click",()=>setState(GameState.HOME));
+document.getElementById("rewardNext").addEventListener("click",()=>{if(currentLevelIndex+1<LEVELS.length)startLevel(currentLevelIndex+1);else setState(GameState.HOME);});
+document.getElementById("backInGame").addEventListener("click",()=>setState(GameState.HOME));
+document.getElementById("pauseBtn").addEventListener("click",togglePause);
+document.getElementById("fullBtn").addEventListener("click",toggleFullscreen);
+document.getElementById("homeFullBtn").addEventListener("click",toggleFullscreen);
 
-renderLevelList();
-updateDashButtonState();
-setPanel(homeUI);
-gameLoop();
+function validateLevels(){
+  const issues=[];
+  LEVELS.forEach((lv,i)=>{
+    if(lv.width<2500)issues.push(`关卡${i+1}长度过短`);
+    lv.enemies.forEach((e,j)=>{const p=lv.platforms.find(pl=>Math.abs(pl.y-e.groundY)<1&&e.x>=pl.x+4&&e.x+28<=pl.x+pl.w-4);if(!p)issues.push(`关卡${i+1}第${j+1}个敌人无对应平台`);else if(p.w<110)issues.push(`关卡${i+1}第${j+1}个敌人平台过窄`);});
+  });
+  return issues;
+}
+
+platforms=[];enemies=[];player=null;portal=null;updateSkillButton();setState(GameState.HOME);
+requestAnimationFrame(gameLoop);
 </script>
 </body>
 </html>
