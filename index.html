@@ -70,6 +70,64 @@ body.large-controls .right-pad{--u:clamp(60px,9.4vw,75px)}
 .mode-row{display:flex;gap:10px;margin-bottom:12px;justify-content:center}.mode-btn{flex:1;padding:10px 8px;border-radius:10px;border:1px solid rgba(110,200,255,.4);background:#162844;color:#aee8ff;font-weight:bold;font-size:14px;cursor:pointer}.mode-btn.active{border-color:#ff86d5;color:#ffd6ec;background:#3b1e42}
 #levelPanel,#charPanel{justify-content:flex-start;overflow-y:auto;padding:14px 20px;gap:10px}
 @media (max-height:460px){#levelPanel h2,#charPanel h2{font-size:20px;margin:0}#levelPanel .mode-row{margin-bottom:2px}#levelPanel .level-item{padding:9px 14px}#levelPanel .homeBtn,#charPanel .homeBtn{padding:9px 18px}#charPanel .subtitle{margin:0;line-height:1.35}#charPanel .char-card{padding:8px 12px}#charPanel .char-card span{font-size:11px;line-height:1.35}}
+#homeUI,#lobbyUI,#levelPanel{background:radial-gradient(circle at 70% 20%,rgba(32,24,78,.9),rgba(5,8,20,.96) 72%);overflow:hidden}
+#homeUI{flex-direction:row;justify-content:space-between;align-items:center;padding:22px 7vw;gap:24px;text-align:left}
+.home-hero{max-width:52%}.home-hero .kicker{color:#69e8ff;font-size:12px;letter-spacing:3px;font-weight:bold;margin-bottom:6px}
+.home-hero h1{font-size:clamp(36px,6.2vw,60px);margin:0 0 8px}.home-hero .subtitle{font-size:13px;line-height:1.65;margin-bottom:10px}
+.home-side{display:flex;flex-direction:column;align-items:stretch;gap:10px;min-width:230px}
+.home-side .homeBtn{margin:0;min-width:210px}.home-mini-row{display:flex;gap:10px;justify-content:center}
+.home-mini-row .homeBtn{flex:1;min-width:0;padding:9px 10px;font-size:13px}
+#lobbyUI{justify-content:flex-start;padding:10px 18px;gap:10px}
+.lobby-top{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:nowrap}
+.lobby-brand{font-size:18px;font-weight:900;color:#ff9ad2;text-shadow:0 0 12px rgba(255,80,170,.55);white-space:nowrap}
+.lobby-chips{display:flex;gap:6px;flex:1;justify-content:center;flex-wrap:wrap}
+.lchip{font-size:11px;padding:4px 9px;border-radius:20px;border:1px solid rgba(108,233,255,.35);background:rgba(12,28,48,.85);color:#bfefff;white-space:nowrap}
+.lobby-actions{display:flex;gap:6px}.mini-btn{padding:6px 11px;font-size:12px;border-radius:8px;border:1px solid rgba(108,233,255,.45);background:#13243e;color:#d8f7ff;white-space:nowrap}
+.lobby-body{width:100%;flex:1;min-height:0;display:grid;grid-template-columns:196px 1fr;gap:14px}
+.hub-hero{position:relative;border-radius:14px;border:1px solid rgba(105,255,214,.35);background:linear-gradient(180deg,rgba(16,44,58,.86),rgba(10,18,36,.92));display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;overflow:hidden}
+.hub-hero::after{display:none;content:"";position:absolute;bottom:34px;width:128px;height:24px;border-radius:50%;border:2px solid rgba(105,255,214,.5);box-shadow:0 0 20px rgba(105,255,214,.4)}
+#lobbyCharCanvas{width:158px;height:168px;position:relative;z-index:1}
+.hub-hero-name{font-size:15px;font-weight:800;color:#9dffec;margin-top:2px}.hub-hero-role{font-size:11px;color:#a9c6e6;margin-top:2px}
+.hub-hero-stats{display:flex;gap:8px;font-size:11px;color:#ffd6ea;margin-top:5px;position:relative;z-index:2}
+.hub-cards{display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);gap:10px;min-height:0}
+.hub-card{position:relative;text-align:left;border-radius:14px;padding:13px 16px;border:1px solid rgba(110,200,255,.32);background:linear-gradient(135deg,rgba(18,36,66,.94),rgba(13,19,38,.92));color:#fff;cursor:pointer;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:5px;transition:transform .12s}
+.hub-card:active{transform:scale(.985)}.hub-card:hover{border-color:rgba(120,240,255,.8)}
+.hub-card.c1{border-left:4px solid #5ef6ff}.hub-card.c2{border-left:4px solid #ff7ad9}.hub-card.c3{border-left:4px solid #69ffd6}.hub-card.c4{border-left:4px solid #ffd76b}
+.hub-tag{font-size:10px;letter-spacing:2px;color:#8fb4d8}.hub-title{font-size:20px;font-weight:900;color:#fff}.hub-sub{font-size:12px;color:#b9d0ef;line-height:1.45}
+.hub-arrow{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:26px;color:rgba(140,240,255,.65);font-weight:bold}
+.modal-mask{position:absolute;inset:0;z-index:30;display:none;align-items:center;justify-content:center;background:rgba(3,6,16,.74);padding:14px}
+.modal-box{width:min(520px,92vw);max-height:92%;overflow-y:auto;border-radius:16px;border:1px solid rgba(110,220,255,.5);background:linear-gradient(180deg,#162544,#0b1328);padding:16px 18px;text-align:left;box-shadow:0 0 32px rgba(40,180,255,.22)}
+.modal-box h3{margin:0 0 6px;color:#ff9ad2;font-size:20px}.modal-box p{margin:4px 0;font-size:12.5px;line-height:1.55;color:#d0e4ff}
+.modal-btns{display:flex;gap:10px;justify-content:flex-end;margin-top:12px}.modal-btns .homeBtn{min-width:120px;padding:9px 16px;font-size:14px;margin:0}
+#levelPanel{justify-content:flex-start;max-height:none;padding:10px 16px;gap:8px}
+.level-top{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.level-top h2{margin:0;font-size:21px}
+#levelPanel .mode-row{margin:0;flex:0 0 250px;gap:6px}
+#levelList{width:100%;flex:1;min-height:0;overflow-y:auto;display:block}
+.world-track{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:6px 2px;height:100%;align-items:center}
+.world-track::before{content:"";position:absolute;left:6%;right:6%;top:50%;height:4px;background:linear-gradient(90deg,#5ef6ff,#ff7ad9,#b98cff);opacity:.35;box-shadow:0 0 14px rgba(94,246,255,.5)}
+.sector-card{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 10px 12px;border-radius:14px;border:1.5px solid rgba(108,233,255,.38);background:linear-gradient(180deg,rgba(20,40,74,.96),rgba(10,18,36,.98));color:#fff;text-align:center}
+.sector-card.locked{border-color:rgba(120,135,165,.32);opacity:.78;background:linear-gradient(180deg,rgba(24,30,48,.96),rgba(12,16,28,.98))}
+.sector-card.cleared{border-color:rgba(105,255,214,.65)}
+.sector-top{width:100%;display:flex;justify-content:space-between;font-size:10px;color:#8fb8dc}
+.sec-node{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:900;border:2px solid #5ef6ff;color:#8ef6ff;background:radial-gradient(circle,rgba(94,246,255,.26),rgba(10,20,40,.95));box-shadow:0 0 18px rgba(94,246,255,.32);margin:2px 0}
+.locked .sec-node{border-color:#5f6d88;color:#7f8da8;background:#172033;box-shadow:none}.cleared .sec-node{border-color:#69ffd6;color:#9dffe8}
+.sec-name{font-size:14px;font-weight:800;color:#ffe2f1}.sec-meta{font-size:11px;color:#a9c6e6}
+.sec-rew{font-size:11px;color:#ffd98a;line-height:1.35}.sec-tag{margin-top:3px;font-size:11px;padding:2px 8px;border-radius:10px;background:rgba(94,246,255,.12);color:#8ef6ff}
+.locked .sec-tag{background:rgba(120,130,160,.14);color:#98a4bc}.cleared .sec-tag{background:rgba(105,255,214,.14);color:#8fffe1}
+#rotateOverlay{position:fixed;inset:0;z-index:99999;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:28px;background:radial-gradient(circle at 50% 32%,#18224a,#04060f 76%)}
+.phone-spin{width:46px;height:80px;border:3px solid #6ce9ff;border-radius:11px;box-shadow:0 0 24px rgba(108,233,255,.5),inset 0 0 12px rgba(108,233,255,.2);position:relative;animation:spinPhone 2.4s ease-in-out infinite}
+.phone-spin::after{content:"";position:absolute;bottom:4px;left:50%;transform:translateX(-50%);width:14px;height:3px;background:#ff88cc;border-radius:2px}
+@keyframes spinPhone{0%,22%{transform:rotate(0deg)}58%,82%{transform:rotate(-90deg)}100%{transform:rotate(0deg)}}
+#rotateOverlay h2{color:#ff9ad2;margin:0;font-size:26px;letter-spacing:2px}#rotateOverlay p{color:#c4dcff;font-size:14px;line-height:1.7;margin:0}
+@media (max-height:460px){
+  #homeUI{padding:12px 5vw}#homeUI .homeBtn{padding:9px 18px;min-width:190px;font-size:14px}.home-side{gap:7px}
+  #lobbyUI{padding:7px 12px;gap:7px}.lobby-brand{font-size:15px}.lchip{font-size:10px;padding:3px 7px}.mini-btn{padding:5px 8px;font-size:11px}
+  .lobby-body{grid-template-columns:170px 1fr;gap:10px}#lobbyCharCanvas{width:132px;height:140px}.hub-hero-name{font-size:13px}.hub-hero-stats{font-size:10px;margin-top:2px}
+.hub-cards{gap:8px}.hub-card{padding:8px 12px;gap:2px}.hub-title{font-size:16px}.hub-sub{font-size:11px}.hub-tag{font-size:9px}
+  #levelPanel .level-top h2{font-size:17px}#levelPanel .mode-row{flex-basis:210px}#levelPanel .mode-btn{padding:6px 6px;font-size:12px}
+  .world-track{gap:9px;padding:2px}.sector-card{padding:7px 6px 8px;gap:2px}.sec-node{width:36px;height:36px;font-size:16px}.sec-name{font-size:12.5px}.sec-meta,.sec-rew,.sec-tag{font-size:10px}.sector-top{font-size:9px}
+}
 </style>
 </head>
 <body>
@@ -79,22 +137,101 @@ body.large-controls .right-pad{--u:clamp(60px,9.4vw,75px)}
   <img id="enemyAtlasImg" src="assets/sprites/enemy_atlas_clean.png" alt="" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
 
   <div id="homeUI" class="ui-panel" style="display:flex">
-    <h1>霓虹断序</h1>
-    <p class="subtitle">2077 · AI 机器人觉醒，准备接管地球。<br>穿越霓虹断层，清理各区域守卫，开启终点传送门。</p>
-    <button class="homeBtn" id="startBtn">继续闯关</button>
-    <button class="homeBtn secondary" id="levelBtn">选择关卡</button>
-    <button class="homeBtn secondary" id="charBtn">角色库</button>
-    <p class="subtitle" id="curCharLabel" style="font-size:12px;color:#8fffe8;margin:2px 0 6px">当前角色：洛霓 · 断刃</p>
-    <button class="homeBtn secondary" id="homeFullBtn" style="min-width:180px;padding:10px 22px;font-size:15px">⛶ 全屏</button>
-    <p class="subtitle" style="font-size:12px">手机：左下摇杆移动；右侧扇形【攻】为主，斜右上【跳】、斜左上【闪】、再左上【脉冲】；右上角小地图<br>电脑：A/D 移动、W/空格跳（长按高跳）、J 三段连斩、L/Shift 翻滚、E 释放 EMP、M 小地图</p>
-</div>
+    <div class="home-hero">
+      <div class="kicker">2077 · NEON UPRISING</div>
+<h1>霓虹断序</h1>
+      <p class="subtitle">AI 军团觉醒，地球防线濒临崩溃。扮演断刃特工突入四大战区，斩碎主脑核心。</p>
+      <p class="subtitle" style="font-size:11px;color:#8fffe8">左下摇杆移动 · 右侧 攻/跳/闪 · 电脑 A/D移动 · J攻击 · 空格跳</p>
+    </div>
+    <div class="home-side">
+      <button class="homeBtn" id="startBtn">进入赛博大本营</button>
+      <button class="homeBtn secondary" id="homeFullBtn" style="font-size:14px">全屏并锁定横屏</button>
+      <div class="home-mini-row">
+        <button class="homeBtn secondary" id="levelBtn">快速选关</button>
+        <button class="homeBtn secondary" id="charBtn">角色库</button>
+      </div>
+      <p class="subtitle" id="curCharLabel" style="font-size:11px;color:#8fffe8;margin:0;text-align:center">当前角色：洛霓 · 断刃</p>
+    </div>
+  </div>
 
-  <div id="levelPanel" class="ui-panel" style="max-height:88vh;overflow-y:auto">
-    <h2 id="levelPanelTitle">选择关卡</h2>
-    <div class="mode-row"><button class="mode-btn active" id="modeStoryBtn">剧情闯关</button><button class="mode-btn" id="modeSurvivalBtn">无尽深渊</button></div>
-    <div id="levelList" style="display:flex;flex-direction:column;gap:9px"></div>
-    <button class="homeBtn secondary" id="resetSaveBtn" style="min-width:180px;font-size:14px;padding:9px 18px">重置本地存档</button>
-    <button class="homeBtn" id="backLevel">返回主页</button>
+  <div id="lobbyUI" class="ui-panel" style="display:none">
+    <div class="lobby-top">
+      <div class="lobby-brand">霓虹中枢 · HUB</div>
+      <div class="lobby-chips">
+        <span class="lchip" id="lobbyCharChip">出战：洛霓</span>
+        <span class="lchip" id="lobbyStatChip">强化：生命+0 攻击+0</span>
+<span class="lchip" id="lobbyClearChip">通关 0/4</span>
+        <span class="lchip" id="lobbyWaveChip">无尽最佳 0 波</span>
+      </div>
+      <div class="lobby-actions">
+        <button class="mini-btn" id="lobbyQuickBtn">继续主线</button>
+        <button class="mini-btn" id="lobbyFullBtn">全屏横屏</button>
+        <button class="mini-btn" id="lobbyTitleBtn">返回标题</button>
+      </div>
+    </div>
+    <div class="lobby-body">
+      <div class="hub-hero">
+        <canvas id="lobbyCharCanvas" width="158" height="168"></canvas>
+        <div class="hub-hero-name" id="hubCharName">洛霓 · 断刃</div>
+        <div class="hub-hero-role" id="hubCharRole">均衡剑客</div>
+        <div class="hub-hero-stats"><span id="hubCharHp">生命 100</span><span id="hubCharAtk">攻击 26</span></div>
+      </div>
+      <div class="hub-cards">
+        <div class="hub-card c1" id="hubGoMap" role="button" tabindex="0">
+          <div class="hub-tag">STORY CAMPAIGN</div><div class="hub-title">战区大地图</div>
+          <div class="hub-sub">四大区域节点选关 · 查看首通奖励与敌人配置</div><span class="hub-arrow">›</span>
+</div>
+        <div class="hub-card c2" id="hubGoSurvival" role="button" tabindex="0">
+          <div class="hub-tag">ENDLESS ABYSS</div><div class="hub-title">无尽深渊</div>
+          <div class="hub-sub" id="hubSurvivalSub">波次增援挑战 · 最高纪录 0 波</div><span class="hub-arrow">›</span>
+        </div>
+        <div class="hub-card c3" id="hubGoChar" role="button" tabindex="0">
+          <div class="hub-tag">CHARACTER</div><div class="hub-title">角色库</div>
+          <div class="hub-sub" id="hubCharSub">切换出战角色与属性定位</div><span class="hub-arrow">›</span>
+        </div>
+        <div class="hub-card c4" id="hubGoSettings" role="button" tabindex="0">
+          <div class="hub-tag">TACTICAL TERMINAL</div><div class="hub-title">操控终端</div>
+          <div class="hub-sub">按键大小、滑动闪避设置与操作说明</div><span class="hub-arrow">›</span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-mask" id="hubSettingsModal">
+      <div class="modal-box" style="max-width:450px">
+        <h3>操控终端</h3>
+        <p>手机：左下摇杆移动，右侧【攻】三段连斩、【跳】长按高跳、【闪】无敌翻滚、解锁后【脉冲】释放 EMP。</p>
+<p>电脑：A/D 移动，W/空格 跳跃，J 普攻，L/Shift 翻滚，E EMP，M 地图。</p>
+        <div class="modal-btns" style="justify-content:flex-start;flex-wrap:wrap">
+          <button class="homeBtn secondary" id="hubTouchSizeBtn">按键大小：标准</button>
+          <button class="homeBtn secondary" id="hubSwipeBtn">摇杆滑动闪避：关</button>
+        </div>
+        <div class="modal-btns"><button class="homeBtn" id="hubSettingsClose">完成</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="levelPanel" class="ui-panel" style="max-height:none">
+    <div class="level-top">
+      <button class="mini-btn" id="backLevel" style="padding:8px 14px;font-size:13px">← 返回大厅</button>
+      <h2 id="levelPanelTitle" style="color:#ffb8d0">战区大地图 · 选关</h2>
+      <div style="display:flex;gap:6px;align-items:center;flex:1;justify-content:flex-end">
+        <div class="mode-row"><button class="mode-btn active" id="modeStoryBtn">主线剧情</button><button class="mode-btn" id="modeSurvivalBtn">无尽深渊</button></div>
+        <button class="mini-btn" id="resetSaveBtn">重置</button>
+</div>
+    </div>
+    <div id="levelList"></div>
+    <div class="modal-mask" id="levelDetailModal">
+      <div class="modal-box">
+        <h3 id="detailTitle">关卡详情</h3>
+        <p id="detailSub"></p>
+        <p><b style="color:#8ef6ff">房间路线：</b><span id="detailRooms"></span></p>
+        <p><b style="color:#ffd98a">首通奖励：</b><span id="detailReward"></span></p>
+        <p id="detailLockTip" style="color:#ff8ca8;display:none">🔒 尚未解锁：需先通关上一关。可返回大地图挑战已解锁节点。</p>
+        <div class="modal-btns">
+          <button class="homeBtn secondary" id="detailCloseBtn">关闭</button>
+          <button class="homeBtn" id="detailStartBtn">立即出击</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <div id="charPanel" class="ui-panel" style="max-height:88vh;overflow-y:auto">
@@ -103,22 +240,22 @@ body.large-controls .right-pad{--u:clamp(60px,9.4vw,75px)}
     <div id="charGrid" class="char-grid"></div>
     <button class="homeBtn" id="charConfirmBtn">确认角色并选关</button>
     <button class="homeBtn secondary" id="charBackBtn">返回主页</button>
-  </div>
+</div>
 
   <div id="pausePanel" class="ui-panel">
     <h2>⏸ 游戏暂停</h2>
-<button class="homeBtn" id="resumeBtn">继续游戏</button>
+    <button class="homeBtn" id="resumeBtn">继续游戏</button>
     <button class="homeBtn secondary" id="pauseRestart">从起点重新挑战</button>
     <button class="homeBtn secondary" id="touchSizeBtn">按键大小：标准</button>
     <button class="homeBtn secondary" id="swipeDodgeBtn">摇杆滑动闪避：关</button>
-    <button class="homeBtn secondary" id="pauseHome">返回主页</button>
+    <button class="homeBtn secondary" id="pauseHome">返回大厅</button>
   </div>
 
   <div id="rewardPanel" class="ui-panel">
     <h2 id="rewardTitle">🎉 关卡胜利！</h2>
     <div class="reward-text" id="rewardInfo"></div>
     <button class="homeBtn" id="rewardNext">进入下一关</button>
-    <button class="homeBtn secondary" id="rewardHome">返回主页</button>
+    <button class="homeBtn secondary" id="rewardHome">返回大厅</button>
   </div>
 
   <div id="losePanel" class="ui-panel">
@@ -126,31 +263,37 @@ body.large-controls .right-pad{--u:clamp(60px,9.4vw,75px)}
     <p class="subtitle" id="loseReason">本关需一次性通过，失败后从起点重新挑战。</p>
     <p class="subtitle">规则：本关一命到底，没有中途检查点；死亡或坠落会重置本关全部敌人。</p>
     <button class="homeBtn" id="loseRestart">从起点重新挑战</button>
-      <button class="homeBtn secondary" id="loseHome">返回主页</button>
-  </div>
+      <button class="homeBtn secondary" id="loseHome">返回大厅</button>
+</div>
 
-  <button id="backInGame" class="top-btn">← 返回主页</button>
-<button id="pauseBtn" class="top-btn">⏸ 暂停</button>
+  <button id="backInGame" class="top-btn">← 返回大厅</button>
+  <button id="pauseBtn" class="top-btn">⏸ 暂停</button>
   <button id="fullBtn" class="top-btn">全屏</button>
   <button id="mapBtn" class="top-btn">地图</button>
+  <div id="rotateOverlay">
+    <div class="phone-spin"></div>
+    <h2>请旋转至横屏</h2>
+    <p>《霓虹断序》为横屏动作游戏。<br>请将手机横向握持，进入横屏后提示会自动消失。<br><span style="font-size:12px;color:#8fb4dc">竖屏期间战斗已自动暂停，不会发生意外阵亡。</span></p>
+    <button class="homeBtn secondary" id="rotateLockBtn" style="padding:9px 20px;font-size:13px;min-width:170px">尝试全屏锁定横屏</button>
+  </div>
   <div id="toast"></div>
   <div id="mapOverlay"><div class="map-box"><h2 style="margin-bottom:4px">区域房间地图</h2><div class="map-legend">青框＝当前房间 ｜ 绿底＝已清理 ｜ 半透明＝未探索<br>金框＝补给房 ｜ 紫框＝终点传送房 ｜ 通道房不设门禁</div><div id="mapRooms" class="room-track"></div><button class="homeBtn secondary" id="mapCloseBtn">关闭地图（M）</button></div></div>
 
   <div class="ctrl">
     <div id="joyZone" class="joy-zone"><div class="joy-base"><div id="joyKnob" class="joy-knob"></div></div></div>
-    <div class="right-pad">
+<div class="right-pad">
       <div class="ctrl-btn" id="jumpBtn" data-key="jump">跳</div>
       <div class="ctrl-btn" id="attackBtn" data-key="attack">攻</div>
       <div class="ctrl-btn" id="dodgeBtn" data-key="dodge">闪<div id="dodgeCdMask"></div><div id="dodgeCd"></div></div>
       <div class="ctrl-btn" id="skillBtn" data-key="skill" style="display:none"><span class="skill-icon">⚡</span><span class="skill-label">脉冲</span><div id="skillCdMask"></div><div id="skillCd"></div></div>
-</div>
+    </div>
   </div>
 </div>
 
 <script>
 const canvas=document.getElementById("gameCanvas");
 const ctx=canvas.getContext("2d");
-const homeUI=document.getElementById("homeUI"),levelPanel=document.getElementById("levelPanel"),pausePanel=document.getElementById("pausePanel"),rewardPanel=document.getElementById("rewardPanel"),losePanel=document.getElementById("losePanel"),charPanel=document.getElementById("charPanel"),toast=document.getElementById("toast");
+const homeUI=document.getElementById("homeUI"),levelPanel=document.getElementById("levelPanel"),pausePanel=document.getElementById("pausePanel"),rewardPanel=document.getElementById("rewardPanel"),losePanel=document.getElementById("losePanel"),charPanel=document.getElementById("charPanel"),lobbyUI=document.getElementById("lobbyUI"),toast=document.getElementById("toast");
 const skillBtn=document.getElementById("skillBtn"),skillCd=document.getElementById("skillCd"),skillCdMask=document.getElementById("skillCdMask");
 const SAVE_KEY="neonBreakSave",FIXED_DT=1/60,CONTROL_KEY="neonControlSettings";
 const controlSettings=(()=>{try{return Object.assign({large:false,swipeDodge:false},JSON.parse(localStorage.getItem(CONTROL_KEY)||"{}"));}catch(_){return {large:false,swipeDodge:false};}})();
@@ -162,15 +305,15 @@ function resize(){
   const dpr=Math.min(window.devicePixelRatio||1,2);
   viewW=window.innerWidth;viewH=window.innerHeight;
   canvas.width=Math.round(viewW*dpr);canvas.height=Math.round(viewH*dpr);
-  ctx.setTransform(dpr,0,0,dpr,0,0);
+ctx.setTransform(dpr,0,0,dpr,0,0);
 }
 resize();
 window.addEventListener("resize",resize);
 window.addEventListener("orientationchange",()=>setTimeout(resize,120));
 function showToast(text){toast.textContent=text;toast.classList.add("show");clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>toast.classList.remove("show"),1700);}
 
-const GameState={HOME:"home",LEVEL:"level",PLAYING:"playing",PAUSED:"paused",REWARD:"reward",LOSE:"lose"};
-let gameState=GameState.HOME,currentLevelIndex=0,currentRoomIndex=0,mapOpen=false,gameMode="story",uiLevelMode="story";
+const GameState={HOME:"home",LOBBY:"lobby",LEVEL:"level",PLAYING:"playing",PAUSED:"paused",REWARD:"reward",LOSE:"lose"};
+let gameState=GameState.HOME,currentLevelIndex=0,currentRoomIndex=0,mapOpen=false,gameMode="story",uiLevelMode="story",charReturnState="lobby";
 // ==================== 角色库（三职业差异化） ====================
 const CHARACTERS=[
   {id:"ren",name:"洛霓 · 断刃",short:"洛霓",role:"均衡剑客",desc:"生命、攻击、攻速标准均衡，技能全面稳定，适合所有玩家。",hpMul:1,atkMul:1,speedMul:1,rollCdMul:1,rangeMul:1,hue:0},
@@ -182,7 +325,7 @@ function getActiveChar(){return CHARACTERS.find(c=>c.id===selectedCharId)||CHARA
 function selectChar(id){
   if(!CHARACTERS.some(c=>c.id===id))return;selectedCharId=id;
   try{localStorage.setItem("neonSelectedChar",id);}catch(_){}
-updateCharUI();
+  updateCharUI();
 }
 function updateCharUI(){
   const ch=getActiveChar(),b=document.getElementById("charBtn"),l=document.getElementById("curCharLabel");
@@ -194,11 +337,12 @@ function renderCharGrid(){
     const card=document.createElement("button");card.type="button";card.className="char-card"+(c.id===selectedCharId?" active":"");
     card.innerHTML="<b>"+(c.id===selectedCharId?"✔ ":"")+c.name+" · "+c.role+"</b><span>"+c.desc+"</span>";
     card.addEventListener("click",()=>{selectChar(c.id);});box.appendChild(card);
-  }
+}
 }
 let survival={wave:1,best:0,toSpawn:8,between:false,waveTimer:0,spawnTimer:0};
 function loadSurvivalBest(){try{return Math.max(0,Number(localStorage.getItem("neonSurvivalBest"))||0);}catch(_){return 0;}}
 function saveSurvivalBest(v){try{localStorage.setItem("neonSurvivalBest",String(v));}catch(_){}}
+
 const ROOM_TYPE_LABEL={corridor:"通道",combat:"战斗",supply:"补给",goal:"终点"};
 function buildRoomLevels(){
   const specs=[
@@ -211,12 +355,12 @@ function buildRoomLevels(){
     {id:"lv2",name:"关卡二 · 裂隙高架",hpMul:1.12,atkMul:1.08,reward:{maxHpBonus:12,atkBonus:4,skill:null},defs:[
       {type:"supply",motif:"terraces",w:740,n:2,label:"高架补给层",caches:2},
       {type:"combat",motif:"islands",w:780,n:3,label:"断桥伏击区"},
-      {type:"corridor",motif:"bunker",w:680,n:0,label:"排风管廊"},
+{type:"corridor",motif:"bunker",w:680,n:0,label:"排风管廊"},
       {type:"combat",motif:"concave",w:820,n:3,label:"沉井战区"},
       {type:"goal",motif:"tower",w:860,n:4,label:"高塔传送厅"}
     ]},
     {id:"lv3",name:"关卡三 · 数据深渊",hpMul:1.25,atkMul:1.15,reward:{maxHpBonus:15,atkBonus:5,skill:null},defs:[
-{type:"combat",motif:"concave",w:860,n:4,label:"深坑回廊"},
+      {type:"combat",motif:"concave",w:860,n:4,label:"深坑回廊"},
       {type:"corridor",motif:"islands",w:740,n:0,label:"裂隙悬桥"},
       {type:"supply",motif:"tower",w:880,n:3,label:"云端武备库",caches:2},
       {type:"combat",motif:"bunker",w:900,n:4,label:"掩体大厅"},
@@ -228,13 +372,13 @@ function buildRoomLevels(){
       {type:"supply",motif:"concave",w:820,n:3,label:"深槽补给舱",caches:2},
       {type:"combat",motif:"terraces",w:960,n:4,label:"错层矩阵"},
       {type:"combat",motif:"islands",w:880,n:4,label:"浮岛防线"},
-      {type:"goal",motif:"bunker",w:960,n:5,label:"主脑掩体核心"}
+{type:"goal",motif:"bunker",w:960,n:5,label:"主脑掩体核心"}
     ]}
   ];
   function makeRand(seed){return ()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};}
   function roomTerrain(motif,rx,rw){
     const plats=[],L=96,E=rw-84,I=E-L;
-const G=(lx,y,w,base=false)=>{const p={x:Math.round(rx+lx),y,w:Math.round(w),h:700-y,kind:"ground"};if(base)p.base=true;plats.push(p);return p;};
+    const G=(lx,y,w,base=false)=>{const p={x:Math.round(rx+lx),y,w:Math.round(w),h:700-y,kind:"ground"};if(base)p.base=true;plats.push(p);return p;};
     const P=(lx,y,w,h=16,kind)=>{const p={x:Math.round(rx+lx),y,w:Math.round(w),h};if(kind)p.kind=kind;plats.push(p);return p;};
     // 连续实体主地面贯穿整间房，与相邻房间严丝合缝拼接，平地行走永远不会掉进深渊
     G(0,440,rw,true);
@@ -245,11 +389,11 @@ const G=(lx,y,w,base=false)=>{const p={x:Math.round(rx+lx),y,w:Math.round(w),h:7
     }else if(motif==="islands"){
       // 浮岛为架在主地面上方的单向平台，可从下跳上，掉落也只会落回下方主地面
       const margin=18,gap=30,iw=Math.floor((I-2*margin-2*gap)/3);let xx=L+margin;
-      [356,308,372].forEach(yy=>{P(xx,yy,iw,16);xx+=iw+gap;});
+[356,308,372].forEach(yy=>{P(xx,yy,iw,16);xx+=iw+gap;});
       P(L+16,250,124);P(E-140,246,124);P(Math.round(L+I*.5)-56,190,112);
     }else if(motif==="bunker"){
       const pw=126,cw=56;G(L+44,402,cw);G(Math.round(L+I*.5-28),402,cw);G(E-44-cw,402,cw);
-P(L+10,358,pw);P(Math.round(L+I*.5-pw/2),358,pw);P(E-pw-10,358,pw);
+      P(L+10,358,pw);P(Math.round(L+I*.5-pw/2),358,pw);P(E-pw-10,358,pw);
       P(L+Math.round(I*.16),272,126);P(E-Math.round(I*.16)-126,272,126);
       P(L+30,174,140,22,"bulkhead");P(E-170,174,140,22,"bulkhead");
     }else if(motif==="concave"){
@@ -266,9 +410,9 @@ P(L+10,358,pw);P(Math.round(L+I*.5-pw/2),358,pw);P(E-pw-10,358,pw);
   }
   return specs.map((sp,li)=>{
     const rand=makeRand(2077+li*997);let cursor=0;const roomDefs=[],platforms=[],enemies=[],barrelSpots=[],cacheSpots=[];
-    sp.defs.forEach((d,ri)=>{
+sp.defs.forEach((d,ri)=>{
       const room={index:ri,type:d.type,motif:d.motif,label:d.label,x:cursor,w:d.w};cursor+=d.w;roomDefs.push(room);
-const plats=roomTerrain(d.motif,room.x,room.w);platforms.push(...plats);
+      const plats=roomTerrain(d.motif,room.x,room.w);platforms.push(...plats);
       if(d.n>0){
         const cand=[];
         for(const pl of plats){
@@ -413,10 +557,11 @@ window.addEventListener("blur",clearInput);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)clearInput();});
 
 // ==================== UI ====================
-function hideAllPanels(){[homeUI,levelPanel,pausePanel,rewardPanel,losePanel,charPanel].forEach(p=>p.style.display="none");}
+function hideAllPanels(){[homeUI,levelPanel,pausePanel,rewardPanel,losePanel,charPanel,lobbyUI].forEach(p=>p.style.display="none");}
 function setState(next){
-gameState=next;hideAllPanels();document.body.classList.toggle("playing",next===GameState.PLAYING);
+  gameState=next;hideAllPanels();document.body.classList.toggle("playing",next===GameState.PLAYING);
   if(next===GameState.HOME)homeUI.style.display="flex";
+  else if(next===GameState.LOBBY){lobbyUI.style.display="flex";updateLobbyUI();}
   else if(next===GameState.LEVEL)levelPanel.style.display="flex";
   else if(next===GameState.PAUSED)pausePanel.style.display="flex";
   else if(next===GameState.REWARD)rewardPanel.style.display="flex";
@@ -433,37 +578,94 @@ else{dm.style.height="0%";dtEl.textContent="";}
   const ratio=Math.max(0,Math.min(1,player.empCd/BALANCE.empCooldown));
   skillCdMask.style.height=(ratio*100).toFixed(1)+"%";skillCd.textContent=player.empCd>.05?player.empCd.toFixed(1):"";
 }
+// ==================== 横屏锁定与竖屏提醒 ====================
+const rotateOverlay=document.getElementById("rotateOverlay");
+function isPortraitScreen(){return window.innerHeight>window.innerWidth;}
+async function tryLockLandscape(){
+  try{if(window.screen&&screen.orientation&&screen.orientation.lock){const p=screen.orientation.lock("landscape");if(p&&p.catch)await p.catch(()=>{});}}catch(_){}
+}
+async function enterFullscreenLandscape(silent){
+  try{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();}catch(_){if(!silent)showToast("当前浏览器限制自动全屏，请手动横屏");}
+  await tryLockLandscape();setTimeout(resize,120);setTimeout(checkOrientation,180);
+}
+function checkOrientation(){
+  if(!rotateOverlay)return false;const port=isPortraitScreen();
+  rotateOverlay.style.display=port?"flex":"none";
+  if(port&&gameState===GameState.PLAYING)setState(GameState.PAUSED);
+  if(port)clearInput();return !port;
+}
+window.addEventListener("resize",()=>setTimeout(checkOrientation,60));
+window.addEventListener("orientationchange",()=>setTimeout(checkOrientation,160));
+document.addEventListener("fullscreenchange",()=>{if(document.fullscreenElement)tryLockLandscape();setTimeout(checkOrientation,120);});
+
+// ==================== 赛博大本营大厅 ====================
+function renderLobbyChar(){
+  const cv=document.getElementById("lobbyCharCanvas");if(!cv)return;const c=cv.getContext("2d");c.clearRect(0,0,cv.width,cv.height);
+  c.save();c.strokeStyle="rgba(105,255,214,.75)";c.lineWidth=2;c.fillStyle="rgba(105,255,214,.14)";c.beginPath();c.ellipse(cv.width/2,cv.height-8,50,9,0,0,Math.PI*2);c.fill();c.stroke();c.restore();
+  if(isPlayerSpriteReady()){
+    const h=cv.height-22,s=h/512,w=256*s,ch=getActiveChar();c.save();c.imageSmoothingEnabled=false;if(ch.hue)c.filter="hue-rotate("+ch.hue+"deg) saturate(1.12)";c.drawImage(playerSpriteImg,0,0,256,512,(cv.width-w)/2,cv.height-10-h,w,h);c.restore();
+}else setTimeout(renderLobbyChar,400);
+}
+function updateLobbyUI(){
+  const ch=getActiveChar(),maxHp=Math.round((BALANCE.playerBaseMaxHp+playerSave.maxHpBonus)*ch.hpMul),atk=Math.round((BALANCE.playerBaseAtk+playerSave.atkBonus)*ch.atkMul),best=loadSurvivalBest();
+  const set=(id,t)=>{const el=document.getElementById(id);if(el)el.textContent=t;};
+  set("lobbyCharChip","出战："+ch.short+" · "+ch.role);set("lobbyStatChip","强化：生命+"+playerSave.maxHpBonus+" 攻击+"+playerSave.atkBonus);
+  set("lobbyClearChip","通关 "+playerSave.completedLevels.length+"/"+LEVELS.length);set("lobbyWaveChip","无尽最佳 "+best+" 波");
+  set("hubCharName",ch.name);set("hubCharRole",ch.role+" · 速度×"+ch.speedMul.toFixed(2));set("hubCharHp","生命 "+maxHp);set("hubCharAtk","攻击 "+atk);
+  set("hubSurvivalSub","波次增援与核心掉落 · 最高纪录 "+best+" 波");set("hubCharSub","当前："+ch.name+" · 点击切换角色");
+  const lv=LEVELS[playerSave.unlockedLevel];set("lobbyQuickBtn","继续主线 ›");if(lv)set("lobbyQuickBtn","继续："+lv.name.split("·")[1].trim());
+  renderLobbyChar();
+}
+function openCharPanel(fromState){charReturnState=fromState||GameState.LOBBY;renderCharGrid();setState(GameState.HOME);hideAllPanels();charPanel.style.display="flex";document.getElementById("charConfirmBtn").textContent="确认并返回大厅";}
+function openHubSettings(){
+  applyControlSettings();const a=document.getElementById("hubTouchSizeBtn"),b=document.getElementById("hubSwipeBtn");
+  a.textContent="按键大小："+(controlSettings.large?"大号":"标准");b.textContent="摇杆滑动闪避："+(controlSettings.swipeDodge?"开":"关");document.getElementById("hubSettingsModal").style.display="flex";
+}
+
+// ==================== 大地图节点选关 ====================
+function closeLevelDetail(){const m=document.getElementById("levelDetailModal");if(m)m.style.display="none";}
+function openLevelDetail(idx){
+  const lv=LEVELS[idx];if(!lv)return;const locked=idx>playerSave.unlockedLevel,cleared=playerSave.completedLevels.includes(lv.id),r=lv.reward;
+  document.getElementById("detailTitle").textContent=lv.name+(cleared?"（已通关）":"");
+  document.getElementById("detailSub").textContent="敌人数："+lv.enemies.length+" ｜ 房间数："+lv.roomDefs.length+" ｜ 敌方强度：生命×"+lv.hpMul+" 攻击×"+lv.atkMul+" ｜ 当前出战："+getActiveChar().name;
+document.getElementById("detailRooms").textContent=lv.roomDefs.map(d=>ROOM_TYPE_LABEL[d.type]).join(" → ");
+  document.getElementById("detailReward").textContent="生命上限 +"+(r.maxHpBonus||0)+"、攻击力 +"+(r.atkBonus||0)+(r.skill==="emp"?"，并解锁主动技能【EMP 电磁脉冲】":"")+"；首次通关解锁下一区域，重玩不重复叠加属性。";
+  document.getElementById("detailLockTip").style.display=locked?"block":"none";
+  const sb=document.getElementById("detailStartBtn");sb.disabled=locked;sb.style.opacity=locked?".45":"1";sb.textContent=locked?"未解锁":"立即出击";sb.onclick=()=>{if(locked)return;closeLevelDetail();startLevel(idx);};
+  document.getElementById("levelDetailModal").style.display="flex";
+}
 function renderLevelList(){
-  const box=document.getElementById("levelList");box.innerHTML="";
+  const box=document.getElementById("levelList");box.innerHTML="";box.style.display="block";
   document.getElementById("modeStoryBtn").classList.toggle("active",uiLevelMode==="story");
   document.getElementById("modeSurvivalBtn").classList.toggle("active",uiLevelMode==="survival");
-  document.getElementById("levelPanelTitle").textContent=uiLevelMode==="story"?"剧情闯关 · 选择关卡":"无尽深渊 · 生存模式";
-  document.getElementById("resetSaveBtn").style.display=uiLevelMode==="story"?"block":"none";
-  if(uiLevelMode==="survival"){
-    const d=document.createElement("div");d.className="char-card";d.style.cursor="default";
-    d.innerHTML="<b>⚔ 无尽深渊竞技场</b><span>在开放式多层竞技场中抵御机器人增援：红甲巡逻、黄甲冲刺、蓝甲狙击、紫甲重装轮番上阵。每清完一波掉落修复与增益核心；历史最佳：<b style='display:inline;color:#ffd76b'>"+loadSurvivalBest()+"</b> 波。</span>";
-box.appendChild(d);
-    const b=document.createElement("button");b.className="level-item";b.innerHTML="开始无尽深渊挑战<small>当前出战："+getActiveChar().name+" ｜ 点击立即进入</small>";
-    b.addEventListener("click",()=>startSurvival());box.appendChild(b);
+  document.getElementById("levelPanelTitle").textContent=uiLevelMode==="story"?"战区大地图 · 选关":"无尽深渊 · 生存挑战";
+if(uiLevelMode==="survival"){
+    box.innerHTML='<div style="display:grid;grid-template-columns:1.2fr 1fr;gap:12px;align-items:stretch"><div class="hub-card c2" style="cursor:default"><div class="hub-tag">ENDLESS SURVIVAL</div><div class="hub-title">无尽深渊竞技场</div><div class="hub-sub">多层立体竞技场 · 红巡逻/黄冲刺/蓝狙击/紫重甲轮番增援 · 第2波起混入远程与重甲兵</div><div class="hub-sub" style="color:#ffd98a">每肃清一波掉落修复与增益核心 · 最佳纪录第 <b>'+loadSurvivalBest()+'</b> 波</div></div><div class="hub-card c1" style="cursor:default;justify-content:center;align-items:flex-start;gap:8px"><div class="hub-tag">READY TO DEPLOY</div><div class="hub-sub">当前出战：<b>'+getActiveChar().name+'</b><br>一命到底，阵亡后自动保存最佳波次纪录，可直接重开。</div><button class="homeBtn" id="survivalStartCardBtn" style="margin:4px 0 0;padding:9px 22px;font-size:14px">开始无尽挑战</button></div></div>';
+    document.getElementById("survivalStartCardBtn").addEventListener("click",()=>startSurvival());
     return;
   }
-  LEVELS.forEach((lv,idx)=>{
-    const b=document.createElement("button"),locked=idx>playerSave.unlockedLevel,cleared=playerSave.completedLevels.includes(lv.id);
-    b.className="level-item"+(locked?" locked":"");
-    let tip=locked?"🔒 通关上一关解锁":(cleared?"已通关 · 点击重玩":"未通关 · 点击挑战");
-    if(idx===0)tip+=" ｜ 首通奖励：EMP脉冲";
-    b.innerHTML=lv.name+"<small>"+tip+"</small>";
-    b.addEventListener("click",()=>{if(locked){showToast("先通关上一关再解锁");return;}startLevel(idx);});box.appendChild(b);
+  const track=document.createElement("div");track.className="world-track";
+LEVELS.forEach((lv,idx)=>{
+    const locked=idx>playerSave.unlockedLevel,cleared=playerSave.completedLevels.includes(lv.id),r=lv.reward;
+    const b=document.createElement("button");b.type="button";b.className="sector-card"+(locked?" locked":cleared?" cleared":"");
+    b.innerHTML='<div class="sector-top"><span>SECTOR 0'+(idx+1)+'</span><span>'+(locked?'🔒':cleared?'✔':'◈')+'</span></div>'+
+      '<div class="sec-node">'+('0'+(idx+1))+'</div>'+
+      '<div class="sec-name">'+lv.name+'</div>'+
+      '<div class="sec-meta">敌人 '+lv.enemies.length+' · 房间 '+lv.roomDefs.length+'</div>'+
+      '<div class="sec-rew">首通：生命+'+(r.maxHpBonus||0)+' 攻+'+(r.atkBonus||0)+(r.skill==="emp"?' +EMP':'')+'</div>'+
+      '<div class="sec-tag">'+(locked?'🔒 通关上一关解锁':cleared?'✔ 已通关 · 可重刷':'● 当前可挑战')+'</div>';
+    b.addEventListener("click",()=>openLevelDetail(idx));track.appendChild(b);
   });
+  box.appendChild(track);
 }
 
 // ==================== 摄像机 ====================
 const camera={
   x:0,y:0,shakeX:0,shakeY:0,shakeTime:0,kickX:0,kickY:0,
-  desired(ent){
+desired(ent){
     const maxX=Math.max(0,levelWidth-viewW),reserve=Math.min(195,viewH*.38);
     return {x:Math.max(0,Math.min(maxX,ent.x+ent.w/2-viewW*.38)),y:Math.max(-160,Math.min(210,ent.y+ent.h-(viewH-reserve)))};
-},
+  },
   snapTo(ent){const d=this.desired(ent);this.x=d.x;this.y=d.y;this.shakeTime=0;this.shakeX=0;this.shakeY=0;this.kickX=0;this.kickY=0;},
   update(ent,dt){
     const d=this.desired(ent),k=1-Math.pow(.0015,dt);this.x+=(d.x-this.x)*k;this.y+=(d.y-this.y)*k;
@@ -475,7 +677,6 @@ const camera={
 };
 
 function screenShake(sec){camera.shakeTime=Math.max(camera.shakeTime,sec);}
-
 // ==================== 实体与严格平台碰撞 ====================
 const ENEMY={PATROL:"patrol",CHASE:"chase",WINDUP:"windup",CHARGE:"charge",RECOVER:"recover"};
 let player=null,enemies=[],platforms=[],projectiles=[],particles=[],effects=[],damageTexts=[],empWaves=[],pickups=[],caches=[],barrels=[],rooms=[],portal=null,levelSpawnSerial=0;
@@ -487,20 +688,21 @@ function effectiveRollCooldown(){return Math.max(.45,BALANCE.rollCooldown*Math.p
 function effectiveAtk(){return player.atk*(1+Math.min(4,player.buffs.power)*.18);}
 function resetPlayer(){
   const lv=LEVELS[currentLevelIndex],ch=getActiveChar(),maxHp=Math.round((BALANCE.playerBaseMaxHp+playerSave.maxHpBonus)*ch.hpMul);
-  player={x:lv.playerSpawn.x,y:lv.playerSpawn.groundY-52,w:28,h:52,vx:0,vy:0,speed:BALANCE.playerSpeed*ch.speedMul,jumpPower:BALANCE.jumpPower,gravity:BALANCE.gravity,hp:maxHp,maxHp,atk:Math.round((BALANCE.playerBaseAtk+playerSave.atkBonus)*ch.atkMul),rangeMul:ch.rangeMul||1,onGround:true,_wasOnGround:true,facing:1,walkAnim:0,coyote:.1,jumpBuffer:0,attacking:false,atkTime:0,atkCooldown:0,attackPhase:"idle",attackDuration:0,attackElapsed:0,attackQueued:false,comboStep:0,comboWindow:0,hitCombo:0,comboTimer:0,hitSet:new Set(),rollTime:0,rollCd:0,rollDir:1,trailTimer:0,hurtTimer:0,landTimer:0,buffs:{power:0,haste:0},kbX:0,kbY:0,invuln:0,empCd:0,castTimer:0,empCasts:0};
-const p=platforms.find(pl=>Math.abs(pl.y-lv.playerSpawn.groundY)<1&&player.x+player.w>pl.x&&player.x<pl.x+pl.w);if(p)player.y=p.y-player.h;
+player={x:lv.playerSpawn.x,y:lv.playerSpawn.groundY-52,w:28,h:52,vx:0,vy:0,speed:BALANCE.playerSpeed*ch.speedMul,jumpPower:BALANCE.jumpPower,gravity:BALANCE.gravity,hp:maxHp,maxHp,atk:Math.round((BALANCE.playerBaseAtk+playerSave.atkBonus)*ch.atkMul),rangeMul:ch.rangeMul||1,onGround:true,_wasOnGround:true,facing:1,walkAnim:0,coyote:.1,jumpBuffer:0,attacking:false,atkTime:0,atkCooldown:0,attackPhase:"idle",attackDuration:0,attackElapsed:0,attackQueued:false,comboStep:0,comboWindow:0,hitCombo:0,comboTimer:0,hitSet:new Set(),rollTime:0,rollCd:0,rollDir:1,trailTimer:0,hurtTimer:0,landTimer:0,buffs:{power:0,haste:0},kbX:0,kbY:0,invuln:0,empCd:0,castTimer:0,empCasts:0};
+  const p=platforms.find(pl=>Math.abs(pl.y-lv.playerSpawn.groundY)<1&&player.x+player.w>pl.x&&player.x<pl.x+pl.w);if(p)player.y=p.y-player.h;
 }
 function makeEnemy(cfg,hpMul,atkMul){
   const h=48,w=28,support=findSupportPlatform(cfg.x,cfg.groundY,w);if(!support)return null;
   const type=cfg.type,serial=levelSpawnSerial++,baseHp=type==="dashEnemy"?BALANCE.dashEnemyHp:type==="rangedEnemy"?BALANCE.rangedEnemyHp:BALANCE.enemyHp;
-  const atk=Math.round((type==="dashEnemy"?BALANCE.dashEnemyAtk:type==="rangedEnemy"?BALANCE.rangedEnemyAtk:BALANCE.enemyAtk)*atkMul);
+const atk=Math.round((type==="dashEnemy"?BALANCE.dashEnemyAtk:type==="rangedEnemy"?BALANCE.rangedEnemyAtk:BALANCE.enemyAtk)*atkMul);
   const sx=Math.max(support.x+6,Math.min(support.x+support.w-w-6,cfg.x)),minX=Math.max(support.x+4,sx-82),maxX=Math.min(support.x+support.w-w-4,sx+82);
   return {type,serial,roomIndex:cfg.roomIndex??-1,x:sx,y:support.y-h,w,h,vx:0,vy:0,hp:Math.round(baseHp*hpMul),maxHp:Math.round(baseHp*hpMul),atk,speed:type==="dashEnemy"?BALANCE.dashEnemySpeed:type==="rangedEnemy"?BALANCE.rangedEnemySpeed:BALANCE.enemySpeed,onGround:true,_wasOnGround:true,homePlatformY:support.y,minX:Math.min(minX,maxX),maxX:Math.max(minX,maxX),facing:1,walkAnim:0,moving:false,state:ENEMY.PATROL,stateTimer:0,attackCd:.4,fireCd:1+Math.random(),patrolDir:1,kbX:0,kbY:0,hitFlash:0,chargeDir:1,chargeHit:false,stun:0,hitStun:0,dead:false};
 }
 function startLevel(index){
+  tryLockLandscape();
   gameMode="story";
   currentLevelIndex=Math.max(0,Math.min(LEVELS.length-1,index));const lv=LEVELS[currentLevelIndex];
-  levelWidth=lv.width;platforms=JSON.parse(JSON.stringify(lv.platforms));levelSpawnSerial=0;
+levelWidth=lv.width;platforms=JSON.parse(JSON.stringify(lv.platforms));levelSpawnSerial=0;
   enemies=lv.enemies.map(cfg=>makeEnemy(cfg,lv.hpMul,lv.atkMul)).filter(Boolean);
   // 第2关起混入紫甲重装兵（沿用普通近战AI分支，只强化血量/攻击/速度并换精灵行）
   if(currentLevelIndex>=1){const quota=Math.min(4,currentLevelIndex);let made=0;for(const e of enemies){if(made>=quota)break;if(e.type==="normal"&&e.serial%3===1){e.heavy=true;e.hp=Math.round(e.hp*1.75);e.maxHp=e.hp;e.atk=Math.round(e.atk*1.3);e.speed*=.72;made++;}}}
@@ -508,15 +710,16 @@ function startLevel(index){
   currentRoomIndex=0;mapOpen=false;document.getElementById("mapOverlay").style.display="none";
   portal={x:lv.portal.x,y:lv.portal.groundY-96,w:46,h:96,groundY:lv.portal.groundY,active:false};
   resetPlayer();projectiles=[];particles=[];effects=[];damageTexts=[];empWaves=[];pickups=[];
-caches=lv.cacheSpots.map((c,i)=>({...c,w:28,h:32,opened:false,index:i}));
+  caches=lv.cacheSpots.map((c,i)=>({...c,w:28,h:32,opened:false,index:i}));
   barrels=lv.barrelSpots.map(b=>({x:b.x,y:b.groundY-30,w:20,h:30,groundY:b.groundY,fuse:0,exploded:false}));
-  hitStop=0;hitTimeScale=1;hitScaleTimer=0;flashAlpha=0;
+hitStop=0;hitTimeScale=1;hitScaleTimer=0;flashAlpha=0;
   camera.snapTo(player);updateSkillButton();setState(GameState.PLAYING);
   showToast(getActiveChar().name+" · "+lv.name+" · 清理房间门禁前进");
 }
 
 // ==================== 无尽深渊：生存波次模式（复用同一套物理/战斗/掉落引擎） ====================
 function startSurvival(){
+  tryLockLandscape();
   gameMode="survival";currentLevelIndex=0;levelWidth=2200;
   platforms=[{x:0,y:440,w:2200,h:260,kind:"ground",base:true},
     {x:240,y:368,w:190,h:332,kind:"ground"},{x:1770,y:368,w:190,h:332,kind:"ground"},
@@ -524,9 +727,9 @@ function startSurvival(){
     {x:920,y:180,w:360,h:16}];
   rooms=[{index:0,type:"combat",motif:"terraces",label:"无尽深渊竞技场",x:0,w:2200,cleared:true,entered:true}];
   currentRoomIndex=0;mapOpen=false;document.getElementById("mapOverlay").style.display="none";
-portal=null;
+  portal=null;
   caches=[{x:90,y:408,w:28,h:32,groundY:440,opened:false,index:0},{x:2040,y:408,w:28,h:32,groundY:440,opened:false,index:1}];
-  barrels=[{x:540,y:410,w:20,h:30,groundY:440,fuse:0,exploded:false},{x:1640,y:410,w:20,h:30,groundY:440,fuse:0,exploded:false}];
+barrels=[{x:540,y:410,w:20,h:30,groundY:440,fuse:0,exploded:false},{x:1640,y:410,w:20,h:30,groundY:440,fuse:0,exploded:false}];
   resetPlayer();enemies=[];projectiles=[];particles=[];effects=[];damageTexts=[];empWaves=[];pickups=[];
   hitStop=0;hitTimeScale=1;hitScaleTimer=0;flashAlpha=0;
   survival={wave:1,best:loadSurvivalBest(),toSpawn:8,between:false,waveTimer:0,spawnTimer:.4};
@@ -539,7 +742,7 @@ function spawnSurvivalOne(){
   const r=Math.random();let type="normal";
   if(survival.wave>=2&&r<.24)type="rangedEnemy";else if(r<.48)type="dashEnemy";
   const e=makeEnemy({type,x:Math.round(sx),groundY:440,roomIndex:0},1+(survival.wave-1)*.14,1+(survival.wave-1)*.09);
-if(!e)return;enemies.push(e);
+  if(!e)return;enemies.push(e);
   if(survival.wave>=2&&levelSpawnSerial%5===0){e.heavy=true;e.hp=Math.round(e.hp*1.8);e.maxHp=e.hp;e.atk=Math.round(e.atk*1.35);e.speed*=.7;}
 }
 function updateSurvival(dt){
@@ -557,8 +760,8 @@ function updateSurvival(dt){
     if(survival.wave>survival.best){survival.best=survival.wave;saveSurvivalBest(survival.best);}
     const types=["heal","power","haste"],t1=types[survival.wave%3];
     pickups.push({x:player.x-26,y:player.y+14,groundY:player.y+player.h,type:"heal",life:45});
-pickups.push({x:player.x+26,y:player.y+14,groundY:player.y+player.h,type:t1,life:45});
-    spawnParticles(player.x+player.w/2,player.y+20,"#69ffd6",24,220);
+    pickups.push({x:player.x+26,y:player.y+14,groundY:player.y+player.h,type:t1,life:45});
+spawnParticles(player.x+player.w/2,player.y+20,"#69ffd6",24,220);
     showToast("第 "+survival.wave+" 波肃清！掉落补给核心，下一波即将开始");
     if(enemies.length>30)enemies=enemies.filter(e=>!e.dead);
   }
@@ -575,9 +778,9 @@ function physicsMove(ent,dt,isEnemy=false){
     if(p.kind!=="ground"&&p.kind!=="bulkhead")continue;
     if(ent.y+ent.h<=p.y+3||ent.y>=p.y+p.h-2)continue;
     if(nx+ent.w>p.x&&nx<p.x+p.w){
-if(totalVX>0&&oldX+ent.w<=p.x+10)nx=p.x-ent.w;
+      if(totalVX>0&&oldX+ent.w<=p.x+10)nx=p.x-ent.w;
       else if(totalVX<0&&oldX>=p.x+p.w-10)nx=p.x+p.w;
-      else nx=(oldX+ent.w/2<p.x+p.w/2)?p.x-ent.w:p.x+p.w;
+else nx=(oldX+ent.w/2<p.x+p.w/2)?p.x-ent.w:p.x+p.w;
       nx=Math.max(minBound,Math.min(maxBound,nx));ent.vx=0;if(ent.kbX)ent.kbX=0;ent.hitWall=true;
     }
   }
@@ -592,10 +795,10 @@ if(totalVX>0&&oldX+ent.w<=p.x+10)nx=p.x-ent.w;
     for(const p of platforms){
       const overlapX=ent.x+ent.w>p.x+3&&ent.x<p.x+p.w-3,tolerance=ent._wasOnGround?8:4;
       if(overlapX&&prevBottom<=p.y+tolerance&&nextBottom>=p.y){if(!best||p.y<best.y)best=p;}
-}
+    }
   }
   if(best){ent.y=best.y-ent.h;ent.vy=0;ent.kbY=0;ent.onGround=true;}
-  ent._wasOnGround=ent.onGround;
+ent._wasOnGround=ent.onGround;
 }
 function rectOverlap(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;}
 
@@ -610,8 +813,8 @@ function applyCore(type,sourceName){
 function spawnLootDrop(e){
   if(e.serial%2!==0)return; // 半数敌人掉落，避免满屏道具
   const type=CORE_TYPES[(e.serial+currentLevelIndex)%CORE_TYPES.length];
-const x=Math.max(e.minX,Math.min(e.maxX,e.x));
-  pickups.push({x,y:e.homePlatformY-14,groundY:e.homePlatformY,type,life:45});
+  const x=Math.max(e.minX,Math.min(e.maxX,e.x));
+pickups.push({x,y:e.homePlatformY-14,groundY:e.homePlatformY,type,life:45});
 }
 function updateLoot(dt){
   for(const c of caches){
@@ -646,10 +849,10 @@ function applyHitImpact(level=1,crit=false){
   hitTimeScale=level>=3?.42:.65;hitScaleTimer=Math.max(hitScaleTimer,level>=3?.13:.08);
   flashAlpha=Math.max(flashAlpha,level>=3?.2:crit?.15:.065);
   const dir=player?player.facing:1;camera.kickX=dir*(level>=3?17:8);camera.kickY=-(level>=3?8:3);
-camera.shakeTime=Math.max(camera.shakeTime,level>=3?.22:.1);
+  camera.shakeTime=Math.max(camera.shakeTime,level>=3?.22:.1);
 }
 function spawnImpactSparks(x,y,dir,level=1){
-  effects.push({type:"spark",x,y,dir:dir||1,level,life:.2,maxLife:.2});
+effects.push({type:"spark",x,y,dir:dir||1,level,life:.2,maxLife:.2});
   spawnParticles(x,y,level>=3?"#ff93d8":"#8ef7ff",level>=3?18:10,level>=3?260:190);
 }
 function roomAliveCount(r){return enemies.reduce((n,e)=>n+(!e.dead&&(e.x+e.w/2)>=r.x&&(e.x+e.w/2)<r.x+r.w?1:0),0);}
@@ -845,7 +1048,7 @@ if(gameMode==="survival")return;
     }else text="本关奖励已领取过，重玩不会重复叠加属性。";
     playerSave.unlockedLevel=Math.min(LEVELS.length-1,Math.max(playerSave.unlockedLevel,currentLevelIndex+1));saveWrite();updateSkillButton();
     document.getElementById("rewardTitle").textContent=currentLevelIndex===LEVELS.length-1?"🏆 全部区域肃清！":"🎉 关卡胜利！";
-    document.getElementById("rewardInfo").textContent=text;document.getElementById("rewardNext").textContent=currentLevelIndex+1<LEVELS.length?"进入下一关":"返回主页";setState(GameState.REWARD);
+    document.getElementById("rewardInfo").textContent=text;document.getElementById("rewardNext").textContent=currentLevelIndex+1<LEVELS.length?"进入下一关":"返回大厅";setState(GameState.REWARD);
 }
 }
 
@@ -1052,7 +1255,7 @@ let target=null,label="";
   ctx.restore();
 }
 function draw(){
-  if(gameState===GameState.HOME||gameState===GameState.LEVEL){drawBackground({x:0,y:0});return;}
+  if(gameState===GameState.HOME||gameState===GameState.LOBBY||gameState===GameState.LEVEL){drawBackground({x:0,y:0});return;}
   const off=camera.getOffset();drawBackground(off);ctx.save();ctx.translate(-off.x,-off.y);drawWorldObjects();drawEffects();ctx.restore();
   if(gameState===GameState.PLAYING||gameState===GameState.PAUSED)drawHUD();
 if(flashAlpha>0){ctx.save();const g=ctx.createRadialGradient(viewW/2,viewH/2,Math.min(viewW,viewH)*.22,viewW/2,viewH/2,Math.max(viewW,viewH)*.72);g.addColorStop(0,`rgba(255,255,255,${flashAlpha*.08})`);g.addColorStop(1,`rgba(255,120,210,${flashAlpha})`);ctx.fillStyle=g;ctx.fillRect(0,0,viewW,viewH);ctx.restore();}
@@ -1090,46 +1293,60 @@ async function toggleFullscreen(){
   try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else showToast("当前浏览器不支持网页全屏，可横屏体验");}
   catch(_){showToast("浏览器限制了全屏，可直接横屏游玩");}setTimeout(resize,120);
 }
-document.getElementById("startBtn").addEventListener("click",()=>startLevel(playerSave.unlockedLevel));
-document.getElementById("levelBtn").addEventListener("click",()=>{renderLevelList();setState(GameState.LEVEL);});
-document.getElementById("backLevel").addEventListener("click",()=>setState(GameState.HOME));
-document.getElementById("resetSaveBtn").addEventListener("click",()=>{playerSave={...defaultSave,completedLevels:[]};try{localStorage.removeItem(SAVE_KEY);}catch(_){}updateSkillButton();renderLevelList();showToast("本地进度已重置");});
-document.getElementById("resumeBtn").addEventListener("click",()=>setState(GameState.PLAYING));
+document.getElementById("startBtn").addEventListener("click",()=>{enterFullscreenLandscape(true);setState(GameState.LOBBY);});
+document.getElementById("levelBtn").addEventListener("click",()=>{tryLockLandscape();uiLevelMode="story";renderLevelList();setState(GameState.LEVEL);});
+document.getElementById("backLevel").addEventListener("click",()=>{closeLevelDetail();setState(GameState.LOBBY);});
+document.getElementById("resetSaveBtn").addEventListener("click",()=>{playerSave={...defaultSave,completedLevels:[]};try{localStorage.removeItem(SAVE_KEY);}catch(_){}updateSkillButton();renderLevelList();updateLobbyUI();showToast("本地进度已重置");});
+document.getElementById("resumeBtn").addEventListener("click",()=>{tryLockLandscape();setState(GameState.PLAYING);});
 document.getElementById("pauseRestart").addEventListener("click",restartCurrentGame);
-document.getElementById("pauseHome").addEventListener("click",()=>setState(GameState.HOME));
+document.getElementById("pauseHome").addEventListener("click",()=>setState(GameState.LOBBY));
 document.getElementById("loseRestart").addEventListener("click",restartCurrentGame);
-document.getElementById("loseHome").addEventListener("click",()=>setState(GameState.HOME));
-document.getElementById("rewardHome").addEventListener("click",()=>setState(GameState.HOME));
-document.getElementById("rewardNext").addEventListener("click",()=>{if(currentLevelIndex+1<LEVELS.length)startLevel(currentLevelIndex+1);else setState(GameState.HOME);});
-document.getElementById("backInGame").addEventListener("click",()=>setState(GameState.HOME));
+document.getElementById("loseHome").addEventListener("click",()=>setState(GameState.LOBBY));
+document.getElementById("rewardHome").addEventListener("click",()=>setState(GameState.LOBBY));
+document.getElementById("rewardNext").addEventListener("click",()=>{if(gameMode==="survival")startSurvival();else if(currentLevelIndex+1<LEVELS.length)startLevel(currentLevelIndex+1);else setState(GameState.LOBBY);});
+document.getElementById("backInGame").addEventListener("click",()=>setState(GameState.LOBBY));
 document.getElementById("pauseBtn").addEventListener("click",togglePause);
-document.getElementById("fullBtn").addEventListener("click",toggleFullscreen);
+document.getElementById("fullBtn").addEventListener("click",enterFullscreenLandscape);
 document.getElementById("mapBtn").addEventListener("click",()=>toggleMap());
 document.getElementById("mapCloseBtn").addEventListener("click",()=>toggleMap(false));
 document.getElementById("mapOverlay").addEventListener("click",e=>{if(e.target.id==="mapOverlay")toggleMap(false);});
+document.getElementById("homeFullBtn").addEventListener("click",()=>enterFullscreenLandscape(false));
+document.getElementById("lobbyFullBtn").addEventListener("click",()=>enterFullscreenLandscape(false));
+document.getElementById("rotateLockBtn").addEventListener("click",()=>enterFullscreenLandscape(true));
+document.getElementById("lobbyTitleBtn").addEventListener("click",()=>setState(GameState.HOME));
+document.getElementById("lobbyQuickBtn").addEventListener("click",()=>startLevel(playerSave.unlockedLevel));
+document.getElementById("hubGoMap").addEventListener("click",()=>{uiLevelMode="story";renderLevelList();setState(GameState.LEVEL);});
+document.getElementById("hubGoSurvival").addEventListener("click",()=>{uiLevelMode="survival";renderLevelList();setState(GameState.LEVEL);});
+document.getElementById("hubGoChar").addEventListener("click",()=>openCharPanel(GameState.LOBBY));
+document.getElementById("hubGoSettings").addEventListener("click",openHubSettings);
+document.getElementById("hubSettingsClose").addEventListener("click",()=>{document.getElementById("hubSettingsModal").style.display="none";});
+document.getElementById("hubTouchSizeBtn").addEventListener("click",()=>{controlSettings.large=!controlSettings.large;saveControlSettings();openHubSettings();});
+document.getElementById("hubSwipeBtn").addEventListener("click",()=>{controlSettings.swipeDodge=!controlSettings.swipeDodge;saveControlSettings();openHubSettings();});
+document.getElementById("detailCloseBtn").addEventListener("click",closeLevelDetail);
+document.getElementById("levelDetailModal").addEventListener("click",e=>{if(e.target.id==="levelDetailModal")closeLevelDetail();});
+document.getElementById("modeStoryBtn").addEventListener("click",()=>{closeLevelDetail();uiLevelMode="story";renderLevelList();});
+document.getElementById("modeSurvivalBtn").addEventListener("click",()=>{closeLevelDetail();uiLevelMode="survival";renderLevelList();});
 document.getElementById("touchSizeBtn").addEventListener("click",()=>{controlSettings.large=!controlSettings.large;saveControlSettings();});
 document.getElementById("swipeDodgeBtn").addEventListener("click",()=>{controlSettings.swipeDodge=!controlSettings.swipeDodge;saveControlSettings();});
-document.getElementById("homeFullBtn").addEventListener("click",toggleFullscreen);
-document.getElementById("charBtn").addEventListener("click",()=>{renderCharGrid();setState(GameState.HOME);hideAllPanels();charPanel.style.display="flex";});
-document.getElementById("charBackBtn").addEventListener("click",()=>setState(GameState.HOME));
-document.getElementById("charConfirmBtn").addEventListener("click",()=>{uiLevelMode="story";renderLevelList();setState(GameState.LEVEL);});
-document.getElementById("modeStoryBtn").addEventListener("click",()=>{uiLevelMode="story";renderLevelList();});
-document.getElementById("modeSurvivalBtn").addEventListener("click",()=>{uiLevelMode="survival";renderLevelList();});
+
+document.getElementById("charBtn").addEventListener("click",()=>openCharPanel(GameState.LOBBY));
+document.getElementById("charBackBtn").addEventListener("click",()=>setState(charReturnState||GameState.LOBBY));
+document.getElementById("charConfirmBtn").addEventListener("click",()=>setState(charReturnState||GameState.LOBBY));
 
 function validateLevels(){
   const issues=[];
   const sigs=new Set(LEVELS.map(l=>l.roomDefs.map(r=>r.type+":"+r.motif).join("|")));if(sigs.size!==LEVELS.length)issues.push("各关卡房间排布重复");
   LEVELS.forEach((lv,i)=>{
     if(lv.width<2500)issues.push(`关卡${i+1}长度过短`);if(lv.checkpoint)issues.push(`关卡${i+1}仍含检查点配置`);
-    if(!lv.roomDefs||lv.roomDefs.length<4)issues.push(`关卡${i+1}房间数不足`);
+if(!lv.roomDefs||lv.roomDefs.length<4)issues.push(`关卡${i+1}房间数不足`);
     else{lv.roomDefs.forEach((r,j)=>{if(r.x<0||r.w<500)issues.push(`关卡${i+1}房间${j}尺寸异常`);if(j>0&&Math.abs(r.x-(lv.roomDefs[j-1].x+lv.roomDefs[j-1].w))>1)issues.push(`关卡${i+1}房间${j}不连续`);});if(Math.abs(lv.roomDefs[lv.roomDefs.length-1].x+lv.roomDefs[lv.roomDefs.length-1].w-lv.width)>1)issues.push(`关卡${i+1}房间总宽与关卡宽度不一致`);}
     const bases=lv.platforms.filter(p=>p.base).sort((a,b)=>a.x-b.x);let reach=0;
     bases.forEach((b,j)=>{if(b.y!==440)issues.push(`关卡${i+1}主地面高度不一致`);if(j===0&&b.x!==0)issues.push(`关卡${i+1}主地面未从起点开始`);if(j>0&&b.x>reach+1)issues.push(`关卡${i+1}主地面断裂`);reach=Math.max(reach,b.x+b.w);});
-if(!bases.length||Math.abs(reach-lv.width)>1)issues.push(`关卡${i+1}主地面未完整覆盖关卡`);
+    if(!bases.length||Math.abs(reach-lv.width)>1)issues.push(`关卡${i+1}主地面未完整覆盖关卡`);
     lv.platforms.filter(p=>p.kind==="ground"&&!p.base&&p.w>=105).forEach(p=>{
       const ok=lv.platforms.some(q=>q!==p&&q.kind!=="bulkhead"&&q.y>p.y&&q.y-p.y<=85&&Math.max(0,p.x-(q.x+q.w),q.x-(p.x+p.w))<=90);
       if(!ok)issues.push(`关卡${i+1}实心台阶无安全跳跃路径 y=${p.y}`);
-    });
+});
     const spawnSup=lv.platforms.find(p=>p.y===lv.playerSpawn.groundY&&lv.playerSpawn.x>=p.x+4&&lv.playerSpawn.x+28<=p.x+p.w-4);
     const portalSup=lv.platforms.find(p=>p.y===lv.portal.groundY&&lv.portal.x>=p.x+4&&lv.portal.x+46<=p.x+p.w-4);
     if(!spawnSup)issues.push(`关卡${i+1}出生点无支撑地面`);if(!portalSup)issues.push(`关卡${i+1}传送门无支撑地面`);
@@ -1141,7 +1358,7 @@ if(!bases.length||Math.abs(reach-lv.width)>1)issues.push(`关卡${i+1}主地面�
   return issues;
 }
 
-platforms=[];enemies=[];player=null;portal=null;updateCharUI();updateSkillButton();setState(GameState.HOME);
+platforms=[];enemies=[];player=null;portal=null;updateCharUI();updateSkillButton();setState(GameState.HOME);setTimeout(checkOrientation,80);setInterval(checkOrientation,900);
 requestAnimationFrame(gameLoop);
 </script>
 </body>
